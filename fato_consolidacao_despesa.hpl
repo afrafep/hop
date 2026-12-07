@@ -18,79 +18,131 @@
     <type>TableInput</type>
     <name>export_consolidacao_despesa</name>
     <sql>SELECT
-	TO_NUMBER(NU_GUIA_MTISS) AS NU_GUIA_MTISS,
-	DT_PRODUCAO,
-	CD_USUARIO AS CD_BENEFICIARIO,
-	NU_ORDEM AS PROCESSO,
-	NU_GUIA_ATENDIMENTO AS GUIA,
-	CD_SENHA,
-	DT_AUTORIZACAO,
-	DT_ATENDIMENTO,
-	DT_PAGAMENTO,
-	FL_TIPO_AUTORIZACAO,
-	CD_PROCEDIMENTO,
-	NVL (DS_PROCEDIMENTO,'PROCEDIMENTO NAO INFORMADO') AS DS_PROCEDIMENTO,
-	QT_PROCEDIMENTO,
+	TO_NUMBER(d.NU_GUIA_MTISS) AS NU_GUIA_MTISS,
+	d.DT_PRODUCAO,
+	d.CD_USUARIO AS CD_BENEFICIARIO,
+	d.NU_GUIA_ATENDIMENTO AS GUIA,
+	d.NU_ORDEM AS PROCESSO,
+	d.CD_SENHA,
+	d.DT_AUTORIZACAO,
+	d.DT_ATENDIMENTO,
+	d.DT_PAGAMENTO,
+	d.DT_ALTA,
+	d.FL_TIPO_AUTORIZACAO,
+	CD_TABELA,
+	SUBSTR(TRIM(CD_PROCEDIMENTO), 1, 3) AS CD_AGRUPAMENT_PROC,
+	d.CD_PROCEDIMENTO,
+	NVL(d.DS_PROCEDIMENTO, 'PROCEDIMENTO NAO INFORMADO') AS DS_PROCEDIMENTO,
+	d.QT_PROCEDIMENTO,
 	-- Valor Procedimento pago,
-	ROUND(VL_PROCEDIMENTO_P,2) AS VL_PROCEDIMENTO_PAGO,
+	ROUND(VL_PROCEDIMENTO_P, 2) AS VL_PROCEDIMENTO_PAGO,
 	-- Valor Procedimento rateado,
-	VL_PROCEDIMENTO_RAT AS VL_PROCEDIMENTO_RATEADO,
-	CD_PLANO,
-	FL_URGENCIA,
-	CD_CID,
-	DS_CID,
-	CD_TIPO_TRATAMENTO,
-	DS_TIPO_TRATAMENTO,
-	CD_SERVICO,
-	DS_SERVICO,
-	CD_TIPO_SERVICO,
-	DS_TIPO_SERVICO,
-	CD_ESPECIALIDADE,
-	DS_TIPO_AUTORIZACAO,
-	DS_TIPO_PROCESSO,
-	CD_TIPO_INTERNACAO,
-	DS_TIPO_INTERNACAO,
-	CD_REGIME_INTERNACAO_TISS,
-	DS_REGIME_INTERNACAO_TISS,
-	CD_TIPO_DESPESAS_UNIDAS,
-	DS_TIPO_DESPESAS_UNIDAS 
-	CD_TIPO_ATENDIMENTO,
-	DS_TIPO_ATENDIMENTO,
-	DS_CARATER_ATENDIMENTO,
-	CD_PARAMETRO,
-	NVL (DS_PARAMETRO,'PARAMETRO INEXISTENTE') AS DS_PARAMETRO,
-	CD_TIPO_ATO,
-	DS_TIPO_ATO,
-	CD_PPS,
-	DS_PPS,
-	NU_GUIA_PRINCIPAL,
-	NU_DOCUMENTO,
-	CD_OBRIGACAO,
-	VL_PARCERIA AS VL_CO_PART,
-	VL_PERDA_PARCERIA,
-	PC_TAXA_ADMINISTRATIVA,
-	VL_TAXA_ADMINISTRATIVA,
-	DS_TIPO_ATENDIMENTO_TISS,
-	CD_TIPO_ATENDIMENTO_TISS,
-	CD_MEDICO_SOLICITANTE,
-	NM_MEDICO_SOLICITANTE,
-	CASE 
-		WHEN LENGTH(CPF_CNPJ_SOLICITANTE) &lt; 11 THEN LPAD(CPF_CNPJ_SOLICITANTE,11,0)
-		WHEN LENGTH(CPF_CNPJ_SOLICITANTE) > 11 AND  LENGTH(CPF_CNPJ_SOLICITANTE) &lt; 14 THEN LPAD(CPF_CNPJ_SOLICITANTE,14,0)
-		ELSE TO_CHAR(CPF_CNPJ_SOLICITANTE)
-	END AS 	CPF_CNPJ_SOLICITANTE,
-	NM_CREDENCIADO_SOLICITANTE,
-	LPAD(CPF_PROF_EXECUTANTE,11,0) AS CPF_PROF_EXECUTANTE,
-	NM_PROF_EXECUTANTE,
-	LPAD(NU_CPF_MEDICO_GUIA,11,0) AS NU_CPF_MEDICO_GUIA,
-	NM_MEDICO_GUIA,
-	CASE 
-		WHEN LENGTH(NU_CGC_PRESTADOR) &lt; 11 THEN LPAD(NU_CGC_PRESTADOR,11,0)
-		WHEN LENGTH(NU_CGC_PRESTADOR) > 11 AND  LENGTH(NU_CGC_PRESTADOR) &lt; 14 THEN LPAD(NU_CGC_PRESTADOR,14,0)
-		ELSE TO_CHAR(NU_CGC_PRESTADOR)
-	END	 AS NU_CPF_CNPJ_PRESTADOR,
-	NM_PRESTADOR_GUIA
-FROM TB_CONSOLIDACAO_DESPESA d
+	d.VL_PROCEDIMENTO_RAT AS VL_PROCEDIMENTO_RATEADO,
+	c.CD_TIPO_ACOMODACAO,
+	CASE
+		WHEN c.CD_TIPO_ACOMODACAO = 37 THEN 'QUARTO PRIVATIVO / PARTICULAR DE PSIQUIATRIA'
+		WHEN c.CD_TIPO_ACOMODACAO = 36 THEN 'QUARTO PRIVATIVO / PARTICULAR DA MATERNIDADE'
+		WHEN c.CD_TIPO_ACOMODACAO = 35 THEN 'ISOLAMENTO'
+		WHEN c.CD_TIPO_ACOMODACAO = 33 THEN 'ENFERMARIA COM ALOJAMENTO CONJUNTO'
+		WHEN c.CD_TIPO_ACOMODACAO = 32 THEN 'ENFERMARIA DE 4 OU MAIS LEITOS'
+		WHEN c.CD_TIPO_ACOMODACAO = 31 THEN 'ENFERMARIA DE 3 LEITOS'
+		WHEN c.CD_TIPO_ACOMODACAO = 30 THEN 'QUARTO COLETIVO DE 2 LEITOS DA MATERNIDADE'
+		WHEN c.CD_TIPO_ACOMODACAO = 29 THEN 'HOSPITAL DIA PSIQUIATRIA'
+		WHEN c.CD_TIPO_ACOMODACAO = 28 THEN 'HOSPITAL DIA ENFERMARIA'
+		WHEN c.CD_TIPO_ACOMODACAO = 27 THEN 'HOSPITAL DIA APARTAMENTO'
+		WHEN c.CD_TIPO_ACOMODACAO = 26 THEN 'ENFERMARIA DE 4 OU MAIS LEITOS DA MATERNIDADE'
+		WHEN c.CD_TIPO_ACOMODACAO = 25 THEN 'ENFERMARIA DE 3 LEITOS DA MATERNIDADE'
+		WHEN c.CD_TIPO_ACOMODACAO = 22 THEN 'BERÇÁRIO PATOLÓGICO / PREMATURO'
+		WHEN c.CD_TIPO_ACOMODACAO = 21 THEN 'BERÇÁRIO NORMAL'
+		WHEN c.CD_TIPO_ACOMODACAO = 20 THEN 'APARTAMENTO SUÍTE DE PSIQUIATRIA'
+		WHEN c.CD_TIPO_ACOMODACAO = 19 THEN 'APARTAMENTO SUÍTE DA MATERNIDADE'
+		WHEN c.CD_TIPO_ACOMODACAO = 18 THEN 'APARTAMENTO SIMPLES DE PSIQUIATRIA'
+		WHEN c.CD_TIPO_ACOMODACAO = 17 THEN 'APARTAMENTO SIMPLES DA MATERNIDADE'
+		WHEN c.CD_TIPO_ACOMODACAO = 16 THEN 'APARTAMENTO PARA PACIENTE COM OBESIDADE MÓRBIDA'
+		WHEN c.CD_TIPO_ACOMODACAO = 15 THEN 'APARTAMENTO COM ALOJAMENTO CONJUNTO'
+		WHEN c.CD_TIPO_ACOMODACAO = 14 THEN 'APARTAMENTO SUÍTE'
+		WHEN c.CD_TIPO_ACOMODACAO = 13 THEN 'APARTAMENTO STANDARD'
+		WHEN c.CD_TIPO_ACOMODACAO = 12 THEN 'APARTAMENTO SIMPLES'
+		WHEN c.CD_TIPO_ACOMODACAO = 11 THEN 'APARTAMENTO DE LUXO'
+		WHEN c.CD_TIPO_ACOMODACAO = 10 THEN 'APARTAMENTO DE LUXO DE PSIQUIATRIA'
+		WHEN c.CD_TIPO_ACOMODACAO = 9 THEN 'APARTAMENTO DE LUXO DA MATERNIDADE'
+		WHEN c.CD_TIPO_ACOMODACAO = 7 THEN 'APARTAMENTO'
+		WHEN c.CD_TIPO_ACOMODACAO = 6 THEN 'UNIDADE INTERMEDIARIA'
+		WHEN c.CD_TIPO_ACOMODACAO = 5 THEN 'ONE DAY CLINIC'
+		WHEN c.CD_TIPO_ACOMODACAO = 4 THEN 'ENFERMARIA 2 LEITOS'
+		WHEN c.CD_TIPO_ACOMODACAO = 3 THEN 'UTI'
+		WHEN c.CD_TIPO_ACOMODACAO = 2 THEN 'QUARTO PRIVATIVO / PARTICULAR'
+		WHEN c.CD_TIPO_ACOMODACAO = 1 THEN 'ENFERMARIA '
+	END AS DS_TIPO_ACOMODACAO,
+	d.CD_PLANO,
+	d.FL_URGENCIA,
+	d.CD_CID,
+	d.DS_CID,
+	d.CD_TIPO_TRATAMENTO,
+	d.DS_TIPO_TRATAMENTO,
+	d.CD_SERVICO,
+	d.DS_SERVICO,
+	d.CD_TIPO_SERVICO,
+	d.DS_TIPO_SERVICO,
+	d.CD_ESPECIALIDADE,
+	d.DS_TIPO_AUTORIZACAO,
+	d.DS_TIPO_PROCESSO,
+	d.CD_TIPO_INTERNACAO,
+	d.DS_TIPO_INTERNACAO,
+	d.CD_REGIME_INTERNACAO_TISS,
+	d.DS_REGIME_INTERNACAO_TISS,
+	d.CD_TIPO_DESPESAS_UNIDAS,
+	d.DS_TIPO_DESPESAS_UNIDAS,
+	d.CD_TIPO_ATENDIMENTO,
+	d.DS_TIPO_ATENDIMENTO,
+	d.DS_CARATER_ATENDIMENTO,
+	d.CD_PARAMETRO,
+	NVL(d.DS_PARAMETRO, 'PARAMETRO INEXISTENTE') AS DS_PARAMETRO,
+	d.CD_TIPO_ATO,
+	d.DS_TIPO_ATO,
+	d.CD_TIPO_ALTA,
+	d.DS_TIPO_ALTA,
+	d.DS_TIPO_EVENTO,
+	d.CD_PPS,
+	d.DS_PPS,
+	C.FL_INTER_OBST_CESARIO,
+	C.FL_INTER_OBST_NORMAL,
+	C.FL_INTER_OBST_ATEND_RN,
+	C.FL_INTER_OBST_NEONATAL,
+	C.FL_INTER_OBST_ABORTO,
+	d.NU_GUIA_PRINCIPAL,
+	d.NU_DOCUMENTO,
+	d.CD_OBRIGACAO,
+	d.VL_PARCERIA AS VL_CO_PART,
+	d.VL_PERDA_PARCERIA,
+	d.PC_TAXA_ADMINISTRATIVA,
+	d.VL_TAXA_ADMINISTRATIVA,
+	d.DS_TIPO_ATENDIMENTO_TISS,
+	d.CD_TIPO_ATENDIMENTO_TISS,
+	d.CD_MEDICO_SOLICITANTE,
+	d.NM_MEDICO_SOLICITANTE,
+	CASE
+		WHEN LENGTH(d.CPF_CNPJ_SOLICITANTE) &lt; 11 THEN LPAD(d.CPF_CNPJ_SOLICITANTE, 11, 0)
+		WHEN LENGTH(d.CPF_CNPJ_SOLICITANTE) > 11
+		AND LENGTH(d.CPF_CNPJ_SOLICITANTE) &lt; 14 THEN LPAD(d.CPF_CNPJ_SOLICITANTE, 14, 0)
+		ELSE TO_CHAR(d.CPF_CNPJ_SOLICITANTE)
+	END AS CPF_CNPJ_SOLICITANTE,
+	d.NM_CREDENCIADO_SOLICITANTE,
+	LPAD(d.CPF_PROF_EXECUTANTE, 11, 0) AS CPF_PROF_EXECUTANTE,
+	d.NM_PROF_EXECUTANTE,
+	LPAD(d.NU_CPF_MEDICO_GUIA, 11, 0) AS NU_CPF_MEDICO_GUIA,
+	d.NM_MEDICO_GUIA,
+	CASE
+		WHEN LENGTH(d.NU_CGC_PRESTADOR) &lt; 11 THEN LPAD(d.NU_CGC_PRESTADOR, 11, 0)
+		WHEN LENGTH(d.NU_CGC_PRESTADOR) > 11
+		AND LENGTH(d.NU_CGC_PRESTADOR) &lt; 14 THEN LPAD(d.NU_CGC_PRESTADOR, 14, 0)
+		ELSE TO_CHAR(d.NU_CGC_PRESTADOR)
+	END AS NU_CPF_CNPJ_PRESTADOR,
+	d.NM_PRESTADOR_GUIA
+FROM
+	TB_CONSOLIDACAO_DESPESA d
+LEFT JOIN ASSIST.TB_CONTA_HOSPITALAR c ON
+	d.NU_GUIA_MTISS = c.NU_GUIA_MTISS
 WHERE d.DT_PRODUCAO between add_months(trunc(sysdate,'month'),-48) --TO_DATE('01/01/2026','DD/MM/YYYY') 
 	AND add_months(trunc(sysdate,'month'),-1)
  </sql>
@@ -103,8 +155,8 @@ WHERE d.DT_PRODUCAO between add_months(trunc(sysdate,'month'),-48) --TO_DATE('01
     <distribute>Y</distribute>
     <copies>1</copies>
     <GUI>
-      <xloc>368</xloc>
-      <yloc>240</yloc>
+      <xloc>352</xloc>
+      <yloc>112</yloc>
     </GUI>
     <partitioning>
       <method>none</method>
@@ -152,12 +204,12 @@ WHERE d.DT_PRODUCAO between add_months(trunc(sysdate,'month'),-48) --TO_DATE('01
         <column_name>CD_BENEFICIARIO</column_name>
       </field>
       <field>
-        <stream_name>PROCESSO</stream_name>
-        <column_name>PROCESSO</column_name>
-      </field>
-      <field>
         <stream_name>GUIA</stream_name>
         <column_name>GUIA</column_name>
+      </field>
+      <field>
+        <stream_name>PROCESSO</stream_name>
+        <column_name>PROCESSO</column_name>
       </field>
       <field>
         <stream_name>CD_SENHA</stream_name>
@@ -176,8 +228,20 @@ WHERE d.DT_PRODUCAO between add_months(trunc(sysdate,'month'),-48) --TO_DATE('01
         <column_name>DT_PAGAMENTO</column_name>
       </field>
       <field>
+        <stream_name>DT_ALTA</stream_name>
+        <column_name>DT_ALTA</column_name>
+      </field>
+      <field>
         <stream_name>FL_TIPO_AUTORIZACAO</stream_name>
         <column_name>FL_TIPO_AUTORIZACAO</column_name>
+      </field>
+      <field>
+        <stream_name>CD_TABELA</stream_name>
+        <column_name>CD_TABELA</column_name>
+      </field>
+      <field>
+        <stream_name>CD_AGRUPAMENT_PROC</stream_name>
+        <column_name>CD_AGRUPAMENT_PROC</column_name>
       </field>
       <field>
         <stream_name>CD_PROCEDIMENTO</stream_name>
@@ -198,6 +262,14 @@ WHERE d.DT_PRODUCAO between add_months(trunc(sysdate,'month'),-48) --TO_DATE('01
       <field>
         <stream_name>VL_PROCEDIMENTO_RATEADO</stream_name>
         <column_name>VL_PROCEDIMENTO_RATEADO</column_name>
+      </field>
+      <field>
+        <stream_name>CD_TIPO_ACOMODACAO</stream_name>
+        <column_name>CD_TIPO_ACOMODACAO</column_name>
+      </field>
+      <field>
+        <stream_name>DS_TIPO_ACOMODACAO</stream_name>
+        <column_name>DS_TIPO_ACOMODACAO</column_name>
       </field>
       <field>
         <stream_name>CD_PLANO</stream_name>
@@ -272,6 +344,10 @@ WHERE d.DT_PRODUCAO between add_months(trunc(sysdate,'month'),-48) --TO_DATE('01
         <column_name>CD_TIPO_DESPESAS_UNIDAS</column_name>
       </field>
       <field>
+        <stream_name>DS_TIPO_DESPESAS_UNIDAS</stream_name>
+        <column_name>DS_TIPO_DESPESAS_UNIDAS</column_name>
+      </field>
+      <field>
         <stream_name>CD_TIPO_ATENDIMENTO</stream_name>
         <column_name>CD_TIPO_ATENDIMENTO</column_name>
       </field>
@@ -300,12 +376,44 @@ WHERE d.DT_PRODUCAO between add_months(trunc(sysdate,'month'),-48) --TO_DATE('01
         <column_name>DS_TIPO_ATO</column_name>
       </field>
       <field>
+        <stream_name>CD_TIPO_ALTA</stream_name>
+        <column_name>CD_TIPO_ALTA</column_name>
+      </field>
+      <field>
+        <stream_name>DS_TIPO_ALTA</stream_name>
+        <column_name>DS_TIPO_ALTA</column_name>
+      </field>
+      <field>
+        <stream_name>DS_TIPO_EVENTO</stream_name>
+        <column_name>DS_TIPO_EVENTO</column_name>
+      </field>
+      <field>
         <stream_name>CD_PPS</stream_name>
         <column_name>CD_PPS</column_name>
       </field>
       <field>
         <stream_name>DS_PPS</stream_name>
         <column_name>DS_PPS</column_name>
+      </field>
+      <field>
+        <stream_name>FL_INTER_OBST_CESARIO</stream_name>
+        <column_name>FL_INTER_OBST_CESARIO</column_name>
+      </field>
+      <field>
+        <stream_name>FL_INTER_OBST_NORMAL</stream_name>
+        <column_name>FL_INTER_OBST_NORMAL</column_name>
+      </field>
+      <field>
+        <stream_name>FL_INTER_OBST_ATEND_RN</stream_name>
+        <column_name>FL_INTER_OBST_ATEND_RN</column_name>
+      </field>
+      <field>
+        <stream_name>FL_INTER_OBST_NEONATAL</stream_name>
+        <column_name>FL_INTER_OBST_NEONATAL</column_name>
+      </field>
+      <field>
+        <stream_name>FL_INTER_OBST_ABORTO</stream_name>
+        <column_name>FL_INTER_OBST_ABORTO</column_name>
       </field>
       <field>
         <stream_name>NU_GUIA_PRINCIPAL</stream_name>
@@ -387,23 +495,8 @@ WHERE d.DT_PRODUCAO between add_months(trunc(sysdate,'month'),-48) --TO_DATE('01
     <distribute>Y</distribute>
     <copies>1</copies>
     <GUI>
-      <xloc>656</xloc>
-      <yloc>240</yloc>
-    </GUI>
-    <partitioning>
-      <method>none</method>
-      <schema_name/>
-    </partitioning>
-    <attributes/>
-  </transform>
-  <transform>
-    <type>Dummy</type>
-    <name>Dummy 1</name>
-    <distribute>Y</distribute>
-    <copies>1</copies>
-    <GUI>
-      <xloc>896</xloc>
-      <yloc>240</yloc>
+      <xloc>640</xloc>
+      <yloc>112</yloc>
     </GUI>
     <partitioning>
       <method>none</method>
@@ -467,8 +560,8 @@ WHERE mm.DT_PRODUCAO between add_months(trunc(sysdate,'month'),-48) --TO_DATE('0
     <distribute>Y</distribute>
     <copies>1</copies>
     <GUI>
-      <xloc>368</xloc>
-      <yloc>368</yloc>
+      <xloc>352</xloc>
+      <yloc>192</yloc>
     </GUI>
     <partitioning>
       <method>none</method>
@@ -595,8 +688,8 @@ WHERE mm.DT_PRODUCAO between add_months(trunc(sysdate,'month'),-48) --TO_DATE('0
     <distribute>Y</distribute>
     <copies>1</copies>
     <GUI>
-      <xloc>656</xloc>
-      <yloc>368</yloc>
+      <xloc>640</xloc>
+      <yloc>192</yloc>
     </GUI>
     <partitioning>
       <method>none</method>
@@ -605,13 +698,172 @@ WHERE mm.DT_PRODUCAO between add_months(trunc(sysdate,'month'),-48) --TO_DATE('0
     <attributes/>
   </transform>
   <transform>
-    <type>Dummy</type>
-    <name>Dummy 2</name>
+    <type>TableInput</type>
+    <name>export_mat_med_guia</name>
+    <sql>SELECT
+  NU_ORDEM
+, DT_PRODUCAO
+, NU_GUIA_ATENDIMENTO
+, CD_SENHA
+, NU_ORDEM_MAT_MED_GUIA
+, DS_MAT_MED
+, CD_UNIDADE
+, QT_MAT_MED
+, VL_MAT_MED
+, VL_TOT_MAT_MED
+, CD_MAT_MED
+, VL_MAT_MED_C
+, VL_MAT_MED_P
+, QT_MAT_MED_P
+, DS_MOTIVO_GLOSA
+, VL_UNITARIO_C
+, DT_MAT_MED
+, HR_INICIAL
+, HR_FINAL
+, CD_MAT_MED_TISS
+, CD_TIPO_DESP_TISS
+, CD_TUSS
+FROM BI.BI_MAT_MED_GUIA
+</sql>
+    <limit>0</limit>
+    <execute_each_row>N</execute_each_row>
+    <variables_active>N</variables_active>
+    <connection>Cn_Oracle_Afrafep</connection>
+    <lookup/>
+    <sql_from_file/>
     <distribute>Y</distribute>
     <copies>1</copies>
     <GUI>
-      <xloc>896</xloc>
-      <yloc>368</yloc>
+      <xloc>352</xloc>
+      <yloc>272</yloc>
+    </GUI>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <attributes/>
+  </transform>
+  <transform>
+    <type>TableOutput</type>
+    <name>fato_mat_med_guia</name>
+    <connection>cn_dw_afrafep</connection>
+    <schema>public</schema>
+    <table>fato_mat_med_guia</table>
+    <commit>1000</commit>
+    <truncate>Y</truncate>
+    <only_when_have_rows>N</only_when_have_rows>
+    <ignore_errors>N</ignore_errors>
+    <use_batch>Y</use_batch>
+    <partitioning_enabled>N</partitioning_enabled>
+    <partitioning_field/>
+    <partitioning_daily>N</partitioning_daily>
+    <partitioning_monthly>Y</partitioning_monthly>
+    <tablename_in_field>N</tablename_in_field>
+    <tablename_field/>
+    <tablename_in_table>Y</tablename_in_table>
+    <return_keys>N</return_keys>
+    <return_field/>
+    <specify_fields>Y</specify_fields>
+    <auto_update_table_structure>N</auto_update_table_structure>
+    <always_drop_and_recreate>N</always_drop_and_recreate>
+    <add_columns>N</add_columns>
+    <drop_columns>N</drop_columns>
+    <change_column_types>N</change_column_types>
+    <fields>
+      <field>
+        <stream_name>NU_ORDEM</stream_name>
+        <column_name>processo</column_name>
+      </field>
+      <field>
+        <stream_name>DT_PRODUCAO</stream_name>
+        <column_name>DT_PRODUCAO</column_name>
+      </field>
+      <field>
+        <stream_name>NU_GUIA_ATENDIMENTO</stream_name>
+        <column_name>guia</column_name>
+      </field>
+      <field>
+        <stream_name>CD_SENHA</stream_name>
+        <column_name>CD_SENHA</column_name>
+      </field>
+      <field>
+        <stream_name>NU_ORDEM_MAT_MED_GUIA</stream_name>
+        <column_name>NU_ORDEM_MAT_MED_GUIA</column_name>
+      </field>
+      <field>
+        <stream_name>DS_MAT_MED</stream_name>
+        <column_name>DS_MAT_MED</column_name>
+      </field>
+      <field>
+        <stream_name>CD_UNIDADE</stream_name>
+        <column_name>CD_UNIDADE</column_name>
+      </field>
+      <field>
+        <stream_name>QT_MAT_MED</stream_name>
+        <column_name>QT_MAT_MED</column_name>
+      </field>
+      <field>
+        <stream_name>VL_MAT_MED</stream_name>
+        <column_name>VL_MAT_MED</column_name>
+      </field>
+      <field>
+        <stream_name>VL_TOT_MAT_MED</stream_name>
+        <column_name>VL_TOT_MAT_MED</column_name>
+      </field>
+      <field>
+        <stream_name>CD_MAT_MED</stream_name>
+        <column_name>CD_MAT_MED</column_name>
+      </field>
+      <field>
+        <stream_name>VL_MAT_MED_C</stream_name>
+        <column_name>VL_MAT_MED_C</column_name>
+      </field>
+      <field>
+        <stream_name>VL_MAT_MED_P</stream_name>
+        <column_name>VL_MAT_MED_P</column_name>
+      </field>
+      <field>
+        <stream_name>QT_MAT_MED_P</stream_name>
+        <column_name>QT_MAT_MED_P</column_name>
+      </field>
+      <field>
+        <stream_name>DS_MOTIVO_GLOSA</stream_name>
+        <column_name>DS_MOTIVO_GLOSA</column_name>
+      </field>
+      <field>
+        <stream_name>VL_UNITARIO_C</stream_name>
+        <column_name>VL_UNITARIO_C</column_name>
+      </field>
+      <field>
+        <stream_name>DT_MAT_MED</stream_name>
+        <column_name>DT_MAT_MED</column_name>
+      </field>
+      <field>
+        <stream_name>HR_INICIAL</stream_name>
+        <column_name>HR_INICIAL</column_name>
+      </field>
+      <field>
+        <stream_name>HR_FINAL</stream_name>
+        <column_name>HR_FINAL</column_name>
+      </field>
+      <field>
+        <stream_name>CD_MAT_MED_TISS</stream_name>
+        <column_name>CD_MAT_MED_TISS</column_name>
+      </field>
+      <field>
+        <stream_name>CD_TIPO_DESP_TISS</stream_name>
+        <column_name>CD_TIPO_DESP_TISS</column_name>
+      </field>
+      <field>
+        <stream_name>CD_TUSS</stream_name>
+        <column_name>CD_TUSS</column_name>
+      </field>
+    </fields>
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <GUI>
+      <xloc>640</xloc>
+      <yloc>272</yloc>
     </GUI>
     <partitioning>
       <method>none</method>
@@ -631,13 +883,8 @@ WHERE mm.DT_PRODUCAO between add_months(trunc(sysdate,'month'),-48) --TO_DATE('0
       <enabled>Y</enabled>
     </hop>
     <hop>
-      <from>fato_consolidacao_despesa</from>
-      <to>Dummy 1</to>
-      <enabled>Y</enabled>
-    </hop>
-    <hop>
-      <from>dim_despesa_mat_med</from>
-      <to>Dummy 2</to>
+      <from>export_mat_med_guia</from>
+      <to>fato_mat_med_guia</to>
       <enabled>Y</enabled>
     </hop>
   </order>

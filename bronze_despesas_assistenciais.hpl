@@ -619,8 +619,8 @@ FROM BI.TB_CONSOLIDACAO_DESPESA
 , DS_TIPO_SERVICO
 , DS_TIPO_SERVICO_ATENDIMENTO
 , PROCESSO
+, VL_INFORMADO_PROCESSO
 , GUIA
-, NU_GUIA_MTISS
 , CD_SENHA_AUTORIZACAO
 , DT_ATENDIMENTO
 , CD_BENEFICIARIO
@@ -631,7 +631,6 @@ FROM BI.TB_CONSOLIDACAO_DESPESA
 , NM_PROCEDIMENTO
 , CD_TAB
 , QT_PROC_COB
-, VL_PROC_COB
 , QT_PROC_PAGO
 , VL_PROC_PAGO
 , VL_PROC_RAT
@@ -715,12 +714,12 @@ FROM BI.BI_ANALISE_PRODUCAO
         <column_name>PROCESSO</column_name>
       </field>
       <field>
-        <stream_name>GUIA</stream_name>
-        <column_name>GUIA</column_name>
+        <stream_name>VL_INFORMADO_PROCESSO</stream_name>
+        <column_name>VL_INFORMADO_PROCESSO</column_name>
       </field>
       <field>
-        <stream_name>NU_GUIA_MTISS</stream_name>
-        <column_name>NU_GUIA_MTISS</column_name>
+        <stream_name>GUIA</stream_name>
+        <column_name>GUIA</column_name>
       </field>
       <field>
         <stream_name>CD_SENHA_AUTORIZACAO</stream_name>
@@ -761,10 +760,6 @@ FROM BI.BI_ANALISE_PRODUCAO
       <field>
         <stream_name>QT_PROC_COB</stream_name>
         <column_name>QT_PROC_COB</column_name>
-      </field>
-      <field>
-        <stream_name>VL_PROC_COB</stream_name>
-        <column_name>VL_PROC_COB</column_name>
       </field>
       <field>
         <stream_name>QT_PROC_PAGO</stream_name>

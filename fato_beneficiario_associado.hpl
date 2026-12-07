@@ -18,83 +18,104 @@
     <type>TableInput</type>
     <name>export_beneficario_associado</name>
     <sql>SELECT
-    CD_BENEFICIARIO,
-    MATRICULA,
-    ORIGEM,
-    NM_BENEFICIARIO,
-    DT_NASCIMENTO,
-    CPF,
-    FL_SEXO,
-    DS_TIPO_DEPENDENTE,
-    PLANO,
-    DS_LOGRADOURO,
-    NM_BAIRRO,
-    NM_CIDADE,
-    TELEFONE,
-    CELULAR,
-    EMAIL,
-    DT_ADESAO,
-    DT_ULTIMA_REATIVACAO,
-    DT_ULTIMO_CANCELAMENTO, 
-    STATUS_USUARIO
-FROM 
-(SELECT 
-    CD_BENEFICIARIO,
-    CD_MATRICULA AS MATRICULA,
-    'SAUDE' AS ORIGEM,
-    NM_BENEFICIARIO,
-    DT_NASCIMENTO,
-    LPAD(NU_CPF,11,0) AS CPF,
-    FL_SEXO AS FL_SEXO,
-    DS_TIPO_DEPENDENTE,
-    CD_PLANO_INTERNO AS PLANO,
-    DS_LOGRADOURO,
-    NM_BAIRRO,
-    NM_CIDADE,
-    TELEFONE,
-    CELULAR,
-    EMAIL,
-    DT_ADESAO,
-    DT_ULTIMA_REATIVACAO,
-    DT_ULTIMO_CANCELAMENTO, 
-    DS_SITUACAO_BENEFICIARIO AS STATUS_USUARIO
-FROM (
-    SELECT 
-        CD_BENEFICIARIO, CD_MATRICULA, NM_BENEFICIARIO, DT_NASCIMENTO, NU_CPF, FL_SEXO, DS_TIPO_DEPENDENTE,
-        CD_PLANO_INTERNO, DS_LOGRADOURO, NM_BAIRRO, NM_CIDADE, TELEFONE, CELULAR, EMAIL, DT_ADESAO, 
-        DT_ULTIMA_REATIVACAO, DT_ULTIMO_CANCELAMENTO, DS_SITUACAO_BENEFICIARIO,
-        ROW_NUMBER() OVER (PARTITION BY CD_BENEFICIARIO ORDER BY DT_ADESAO DESC) as RN
-    FROM BI.BI_CADASTRO_BENEFICIARIO
-) WHERE RN = 1
+	CD_BENEFICIARIO,
+	MATRICULA,
+	ORIGEM,
+	NM_BENEFICIARIO,
+	DT_NASCIMENTO,
+	CPF,
+	FL_SEXO,
+	DS_TIPO_DEPENDENTE,
+	PLANO,
+	DS_LOGRADOURO,
+	NM_BAIRRO,
+	NM_CIDADE,
+	CD_UF,
+	TELEFONE,
+	CELULAR,
+	EMAIL,
+	DT_ADESAO,
+	DT_ULTIMA_REATIVACAO,
+	DT_ULTIMO_CANCELAMENTO,
+	STATUS_USUARIO,
+	MOTIVO_CANCELAMENTO
+FROM
+	(
+	SELECT
+		CD_BENEFICIARIO,
+		CD_MATRICULA AS MATRICULA,
+		'SAUDE' AS ORIGEM,
+		NM_BENEFICIARIO,
+		DT_NASCIMENTO,
+		LPAD(NU_CPF, 11, 0) AS CPF,
+		FL_SEXO AS FL_SEXO,
+		DS_TIPO_DEPENDENTE,
+		CD_PLANO_INTERNO AS PLANO,
+		DS_LOGRADOURO,
+		DS_COMPLEMENTO ,
+		NM_BAIRRO,
+		NM_CIDADE,
+		CD_UF,
+		TELEFONE,
+		CELULAR,
+		EMAIL,
+		DT_ADESAO,
+		DT_ULTIMA_REATIVACAO,
+		DT_ULTIMO_CANCELAMENTO,
+		DS_SITUACAO_BENEFICIARIO AS STATUS_USUARIO,
+		DS_ULTIMO_CANCELAMENTO AS MOTIVO_CANCELAMENTO
+	FROM
+		(
+		SELECT
+			CD_BENEFICIARIO, CD_MATRICULA, NM_BENEFICIARIO, DT_NASCIMENTO,
+			NU_CPF, FL_SEXO, DS_TIPO_DEPENDENTE, CD_PLANO_INTERNO,
+			DS_LOGRADOURO, DS_COMPLEMENTO, NM_BAIRRO, NM_CIDADE,
+			CD_UF, TELEFONE, CELULAR, EMAIL, DT_ADESAO, DT_ULTIMA_REATIVACAO,
+			DT_ULTIMO_CANCELAMENTO, DS_SITUACAO_BENEFICIARIO, DS_ULTIMO_CANCELAMENTO, 
+			ROW_NUMBER() OVER (PARTITION BY CD_BENEFICIARIO ORDER BY DT_ADESAO DESC) AS RN
+		FROM
+			BI.BI_CADASTRO_BENEFICIARIO
+)
+	WHERE
+		RN = 1
 UNION ALL
-SELECT 
-    CD_BENEFICIARIO,
-    MATRICULA,
-    'SOCIAL',
-    NM_BENEFICIARIO,
-    DT_NASCIMENTO,
-    LPAD(CPF,11,0),
-    SEXO,
-    GRAU_PARENTESCO,
-    PLANO,
-    NM_RUA_ENDERECO_A,
-    NM_BAIRRO_ENDERECO_A,
-    NM_CIDADE_ENDERECO_A,
-    NU_TELEFONE ,
-    CELULAR,
-    EMAIL,
-    DT_ADESAO_9999,
-    DT_ULTIMA_REATIVACAO,
-    DT_CANCEL_9999,
-    DS_STATUS_USUARIO 
-FROM (
-    SELECT 
-        CD_BENEFICIARIO,MATRICULA, NM_BENEFICIARIO, DT_NASCIMENTO, CPF, GRAU_PARENTESCO, SEXO,PLANO ,
-        NM_RUA_ENDERECO_A, NM_BAIRRO_ENDERECO_A, NM_CIDADE_ENDERECO_A, NU_TELEFONE, CELULAR, EMAIL,
-        DT_ADESAO_9999, NULL AS DT_ULTIMA_REATIVACAO,DT_CANCEL_9999 , DS_STATUS_USUARIO ,
-        ROW_NUMBER() OVER (PARTITION BY CD_BENEFICIARIO ORDER BY DT_ADESAO_9999 DESC) as RN
-    FROM BI.BI_BENEFICIARIO_SOCIAL
-) WHERE RN = 1)</sql>
+	SELECT
+		CD_BENEFICIARIO,
+		MATRICULA,
+		'SOCIAL',
+		NM_BENEFICIARIO,
+		DT_NASCIMENTO,
+		LPAD(CPF, 11, 0),
+		SEXO,
+		GRAU_PARENTESCO,
+		PLANO,
+		DS_LOGRADOURO,
+		DS_COMPL_ENDERERO_A,
+		NM_BAIRRO_ENDERECO_A,
+		NM_CIDADE_ENDERECO_A,
+		CD_UF_ENDERECO_A,
+		NU_TELEFONE ,
+		CELULAR,
+		EMAIL,
+		DT_ADESAO_9999,
+		DT_ULTIMA_REATIVACAO,
+		DT_CANCEL_9999,
+		DS_STATUS_USUARIO,
+		MOTIVO_CANCELAMENTO 
+	FROM
+		(
+		SELECT
+			CD_BENEFICIARIO, MATRICULA, NM_BENEFICIARIO, DT_NASCIMENTO,
+			CPF, GRAU_PARENTESCO, SEXO, PLANO, CD_TIPO_LOGRADOURO_A || ' ' || NM_RUA_ENDERECO_A AS DS_LOGRADOURO,
+			DS_COMPL_ENDERERO_A , NM_BAIRRO_ENDERECO_A, NM_CIDADE_ENDERECO_A, CD_UF_ENDERECO_A,
+			NU_TELEFONE, CELULAR, EMAIL, DT_ADESAO_9999, NULL AS DT_ULTIMA_REATIVACAO, DT_CANCEL_9999,
+			DS_STATUS_USUARIO, NULL AS MOTIVO_CANCELAMENTO,
+			ROW_NUMBER() OVER (PARTITION BY CD_BENEFICIARIO ORDER BY DT_ADESAO_9999 DESC) AS RN
+		FROM
+			BI.BI_BENEFICIARIO_SOCIAL
+)
+	WHERE
+		RN = 1)</sql>
     <limit>0</limit>
     <execute_each_row>N</execute_each_row>
     <variables_active>N</variables_active>
@@ -105,129 +126,6 @@ FROM (
     <copies>1</copies>
     <GUI>
       <xloc>256</xloc>
-      <yloc>144</yloc>
-    </GUI>
-    <partitioning>
-      <method>none</method>
-      <schema_name/>
-    </partitioning>
-    <attributes/>
-  </transform>
-  <transform>
-    <type>InsertUpdate</type>
-    <name>fato_beneficiario_associado</name>
-    <lookup>
-      <key>
-        <name>CD_BENEFICIARIO</name>
-        <field>CD_BENEFICIARIO</field>
-        <condition>=</condition>
-        <name2/>
-      </key>
-      <value>
-        <name>CD_BENEFICIARIO</name>
-        <rename>CD_BENEFICIARIO</rename>
-        <update>N</update>
-      </value>
-      <value>
-        <name>MATRICULA</name>
-        <rename>MATRICULA</rename>
-        <update>N</update>
-      </value>
-      <value>
-        <name>ORIGEM</name>
-        <rename>ORIGEM</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>NM_BENEFICIARIO</name>
-        <rename>NM_BENEFICIARIO</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>DT_NASCIMENTO</name>
-        <rename>DT_NASCIMENTO</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>CPF</name>
-        <rename>CPF</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>FL_SEXO</name>
-        <rename>FL_SEXO</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>DS_TIPO_DEPENDENTE</name>
-        <rename>DS_TIPO_DEPENDENTE</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>PLANO</name>
-        <rename>PLANO</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>DS_LOGRADOURO</name>
-        <rename>DS_LOGRADOURO</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>NM_BAIRRO</name>
-        <rename>NM_BAIRRO</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>NM_CIDADE</name>
-        <rename>NM_CIDADE</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>TELEFONE</name>
-        <rename>TELEFONE</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>CELULAR</name>
-        <rename>CELULAR</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>EMAIL</name>
-        <rename>EMAIL</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>DT_ADESAO</name>
-        <rename>DT_ADESAO</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>DT_ULTIMA_REATIVACAO</name>
-        <rename>DT_ULTIMA_REATIVACAO</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>DT_ULTIMO_CANCELAMENTO</name>
-        <rename>DT_ULTIMO_CANCELAMENTO</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>STATUS_USUARIO</name>
-        <rename>STATUS_USUARIO</rename>
-        <update>Y</update>
-      </value>
-      <schema>"public"</schema>
-      <table>fato_beneficiario_associado</table>
-    </lookup>
-    <commit>1000</commit>
-    <update_bypassed>N</update_bypassed>
-    <connection>cn_dw_afrafep</connection>
-    <distribute>Y</distribute>
-    <copies>1</copies>
-    <GUI>
-      <xloc>544</xloc>
       <yloc>144</yloc>
     </GUI>
     <partitioning>
@@ -297,127 +195,237 @@ FROM BASE_UNIFICADA)</sql>
     <attributes/>
   </transform>
   <transform>
-    <type>InsertUpdate</type>
-    <name>fato_beneficiario_demais_dados</name>
-    <lookup>
-      <key>
-        <name>CD_MATRICULA</name>
-        <field>CD_MATRICULA</field>
-        <condition>=</condition>
-        <name2/>
-      </key>
-      <key>
-        <name>CD_BENEFICIARIO</name>
-        <field>CD_BENEFICIARIO</field>
-        <condition>=</condition>
-        <name2/>
-      </key>
-      <value>
-        <name>CD_MATRICULA</name>
-        <rename>CD_MATRICULA</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>CD_BENEFICIARIO</name>
-        <rename>CD_BENEFICIARIO</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>NU_USUARIO</name>
-        <rename>NU_USUARIO</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>NU_TITULAR</name>
-        <rename>NU_TITULAR</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>NU_USUARIO_REFERENCIA</name>
-        <rename>NU_USUARIO_REFERENCIA</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>FONTE</name>
-        <rename>FONTE</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>CD_USUARIO_TIT</name>
-        <rename>CD_USUARIO_TIT</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>CCO</name>
-        <rename>CCO</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>QT_COTA_ATUAL</name>
-        <rename>QT_COTA_ATUAL</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>CD_UM_COTA</name>
-        <rename>CD_UM_COTA</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>CD_EMPRESA_CONVENIADA</name>
-        <rename>CD_EMPRESA_CONVENIADA</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>CD_SERVICO</name>
-        <rename>CD_SERVICO</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>DS_SERVICO</name>
-        <rename>DS_SERVICO</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>VL_SERVICO</name>
-        <rename>VL_SERVICO</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>DT_OPCAO_SERVICO</name>
-        <rename>DT_OPCAO_SERVICO</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>DT_CANCELAMENTO_SERVICO</name>
-        <rename>DT_CANCELAMENTO_SERVICO</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>SERVICO_AMBULANCIA</name>
-        <rename>SERVICO_AMBULANCIA</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>CD_FORMA_PAGAMENTO</name>
-        <rename>CD_FORMA_PAGAMENTO</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>DS_FORMA_ENVIO</name>
-        <rename>DS_FORMA_ENVIO</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>DS_SITUACAO_TITULAR</name>
-        <rename>DS_SITUACAO_TITULAR</rename>
-        <update>Y</update>
-      </value>
-      <schema/>
-      <table>fato_beneficiario_demais_dados</table>
-    </lookup>
-    <commit>1000</commit>
-    <update_bypassed>N</update_bypassed>
+    <type>TableOutput</type>
+    <name>fato_beneficiario_associado</name>
     <connection>cn_dw_afrafep</connection>
+    <schema>public</schema>
+    <table>fato_beneficiario_associado</table>
+    <commit>1000</commit>
+    <truncate>Y</truncate>
+    <only_when_have_rows>N</only_when_have_rows>
+    <ignore_errors>N</ignore_errors>
+    <use_batch>Y</use_batch>
+    <partitioning_enabled>N</partitioning_enabled>
+    <partitioning_field/>
+    <partitioning_daily>N</partitioning_daily>
+    <partitioning_monthly>Y</partitioning_monthly>
+    <tablename_in_field>N</tablename_in_field>
+    <tablename_field/>
+    <tablename_in_table>Y</tablename_in_table>
+    <return_keys>N</return_keys>
+    <return_field/>
+    <specify_fields>Y</specify_fields>
+    <auto_update_table_structure>N</auto_update_table_structure>
+    <always_drop_and_recreate>N</always_drop_and_recreate>
+    <add_columns>N</add_columns>
+    <drop_columns>N</drop_columns>
+    <change_column_types>N</change_column_types>
+    <fields>
+      <field>
+        <stream_name>CD_BENEFICIARIO</stream_name>
+        <column_name>CD_BENEFICIARIO</column_name>
+      </field>
+      <field>
+        <stream_name>MATRICULA</stream_name>
+        <column_name>MATRICULA</column_name>
+      </field>
+      <field>
+        <stream_name>ORIGEM</stream_name>
+        <column_name>ORIGEM</column_name>
+      </field>
+      <field>
+        <stream_name>NM_BENEFICIARIO</stream_name>
+        <column_name>NM_BENEFICIARIO</column_name>
+      </field>
+      <field>
+        <stream_name>DT_NASCIMENTO</stream_name>
+        <column_name>DT_NASCIMENTO</column_name>
+      </field>
+      <field>
+        <stream_name>CPF</stream_name>
+        <column_name>CPF</column_name>
+      </field>
+      <field>
+        <stream_name>FL_SEXO</stream_name>
+        <column_name>FL_SEXO</column_name>
+      </field>
+      <field>
+        <stream_name>DS_TIPO_DEPENDENTE</stream_name>
+        <column_name>DS_TIPO_DEPENDENTE</column_name>
+      </field>
+      <field>
+        <stream_name>PLANO</stream_name>
+        <column_name>PLANO</column_name>
+      </field>
+      <field>
+        <stream_name>DS_LOGRADOURO</stream_name>
+        <column_name>DS_LOGRADOURO</column_name>
+      </field>
+      <field>
+        <stream_name>NM_BAIRRO</stream_name>
+        <column_name>NM_BAIRRO</column_name>
+      </field>
+      <field>
+        <stream_name>NM_CIDADE</stream_name>
+        <column_name>NM_CIDADE</column_name>
+      </field>
+      <field>
+        <stream_name>CD_UF</stream_name>
+        <column_name>CD_UF</column_name>
+      </field>
+      <field>
+        <stream_name>TELEFONE</stream_name>
+        <column_name>TELEFONE</column_name>
+      </field>
+      <field>
+        <stream_name>CELULAR</stream_name>
+        <column_name>CELULAR</column_name>
+      </field>
+      <field>
+        <stream_name>EMAIL</stream_name>
+        <column_name>EMAIL</column_name>
+      </field>
+      <field>
+        <stream_name>DT_ADESAO</stream_name>
+        <column_name>DT_ADESAO</column_name>
+      </field>
+      <field>
+        <stream_name>DT_ULTIMA_REATIVACAO</stream_name>
+        <column_name>DT_ULTIMA_REATIVACAO</column_name>
+      </field>
+      <field>
+        <stream_name>DT_ULTIMO_CANCELAMENTO</stream_name>
+        <column_name>DT_ULTIMO_CANCELAMENTO</column_name>
+      </field>
+      <field>
+        <stream_name>STATUS_USUARIO</stream_name>
+        <column_name>STATUS_USUARIO</column_name>
+      </field>
+      <field>
+        <stream_name>MOTIVO_CANCELAMENTO</stream_name>
+        <column_name>MOTIVO_CANCELAMENTO</column_name>
+      </field>
+    </fields>
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <GUI>
+      <xloc>544</xloc>
+      <yloc>144</yloc>
+    </GUI>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <attributes/>
+  </transform>
+  <transform>
+    <type>TableOutput</type>
+    <name>fato_beneficiario_demais_dados</name>
+    <connection>cn_dw_afrafep</connection>
+    <schema>public</schema>
+    <table>fato_beneficiario_demais_dados</table>
+    <commit>1000</commit>
+    <truncate>Y</truncate>
+    <only_when_have_rows>N</only_when_have_rows>
+    <ignore_errors>N</ignore_errors>
+    <use_batch>Y</use_batch>
+    <partitioning_enabled>N</partitioning_enabled>
+    <partitioning_field/>
+    <partitioning_daily>N</partitioning_daily>
+    <partitioning_monthly>Y</partitioning_monthly>
+    <tablename_in_field>N</tablename_in_field>
+    <tablename_field/>
+    <tablename_in_table>Y</tablename_in_table>
+    <return_keys>N</return_keys>
+    <return_field/>
+    <specify_fields>Y</specify_fields>
+    <auto_update_table_structure>N</auto_update_table_structure>
+    <always_drop_and_recreate>N</always_drop_and_recreate>
+    <add_columns>N</add_columns>
+    <drop_columns>N</drop_columns>
+    <change_column_types>N</change_column_types>
+    <fields>
+      <field>
+        <stream_name>CD_MATRICULA</stream_name>
+        <column_name>CD_MATRICULA</column_name>
+      </field>
+      <field>
+        <stream_name>CD_BENEFICIARIO</stream_name>
+        <column_name>CD_BENEFICIARIO</column_name>
+      </field>
+      <field>
+        <stream_name>NU_USUARIO</stream_name>
+        <column_name>NU_USUARIO</column_name>
+      </field>
+      <field>
+        <stream_name>NU_TITULAR</stream_name>
+        <column_name>NU_TITULAR</column_name>
+      </field>
+      <field>
+        <stream_name>NU_USUARIO_REFERENCIA</stream_name>
+        <column_name>NU_USUARIO_REFERENCIA</column_name>
+      </field>
+      <field>
+        <stream_name>FONTE</stream_name>
+        <column_name>FONTE</column_name>
+      </field>
+      <field>
+        <stream_name>CD_USUARIO_TIT</stream_name>
+        <column_name>CD_USUARIO_TIT</column_name>
+      </field>
+      <field>
+        <stream_name>CCO</stream_name>
+        <column_name>CCO</column_name>
+      </field>
+      <field>
+        <stream_name>QT_COTA_ATUAL</stream_name>
+        <column_name>QT_COTA_ATUAL</column_name>
+      </field>
+      <field>
+        <stream_name>CD_UM_COTA</stream_name>
+        <column_name>CD_UM_COTA</column_name>
+      </field>
+      <field>
+        <stream_name>CD_EMPRESA_CONVENIADA</stream_name>
+        <column_name>CD_EMPRESA_CONVENIADA</column_name>
+      </field>
+      <field>
+        <stream_name>CD_SERVICO</stream_name>
+        <column_name>CD_SERVICO</column_name>
+      </field>
+      <field>
+        <stream_name>DS_SERVICO</stream_name>
+        <column_name>DS_SERVICO</column_name>
+      </field>
+      <field>
+        <stream_name>VL_SERVICO</stream_name>
+        <column_name>VL_SERVICO</column_name>
+      </field>
+      <field>
+        <stream_name>DT_OPCAO_SERVICO</stream_name>
+        <column_name>DT_OPCAO_SERVICO</column_name>
+      </field>
+      <field>
+        <stream_name>DT_CANCELAMENTO_SERVICO</stream_name>
+        <column_name>DT_CANCELAMENTO_SERVICO</column_name>
+      </field>
+      <field>
+        <stream_name>SERVICO_AMBULANCIA</stream_name>
+        <column_name>SERVICO_AMBULANCIA</column_name>
+      </field>
+      <field>
+        <stream_name>CD_FORMA_PAGAMENTO</stream_name>
+        <column_name>CD_FORMA_PAGAMENTO</column_name>
+      </field>
+      <field>
+        <stream_name>DS_FORMA_ENVIO</stream_name>
+        <column_name>DS_FORMA_ENVIO</column_name>
+      </field>
+      <field>
+        <stream_name>DS_SITUACAO_TITULAR</stream_name>
+        <column_name>DS_SITUACAO_TITULAR</column_name>
+      </field>
+    </fields>
     <distribute>Y</distribute>
     <copies>1</copies>
     <GUI>
