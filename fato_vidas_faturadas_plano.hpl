@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pipeline>
+  <info>
+    <capture_transform_performance>N</capture_transform_performance>
+    <transform_performance_capturing_delay>1000</transform_performance_capturing_delay>
+    <transform_performance_capturing_size_limit>100</transform_performance_capturing_size_limit>
+    <pipeline_type>Normal</pipeline_type>
+    <pipeline_status>-1</pipeline_status>
+    <parameters/>
+    <name>New pipeline</name>
+    <name_sync_with_filename>Y</name_sync_with_filename>
+    <created_user>-</created_user>
+    <modified_user>-</modified_user>
+    <created_date>2026/09/03 10:16:48.702</created_date>
+    <modified_date>2026/09/03 10:16:48.702</modified_date>
+  </info>
+  <transform>
+    <type>TableInput</type>
+    <name>vidas_faturadas</name>
+    <sql>WITH beneficiarios AS (
+	SELECT 
+		b.CD_BENEFICIARIO,
+		b.NM_BENEFICIARIO,
+		CASE 
+			WHEN b.CD_TIPO_DEPENDENTE = 1 THEN 'TITULAR'
+			ELSE 'DEPENDENTE'
+		END AS TIPO_DEPENDENTE
+	FROM BI.BI_CADASTRO_BENEFICIARIO b
+	WHERE b.CD_PLANO_INTERNO &lt;&gt; 40
+),
+vidas_titular AS(
+	SELECT 
+		TO_CHAR(fmt.DT_COMPETENCIA,'YYYY-MM-DD') AS COMPETENCIAT,
+		COUNT(fmt.CD_USUARIO) AS VIDAS_TITULAR
+	FROM bi.VW_FATURA_MENSAL fmt
+	INNER JOIN beneficiarios bp ON 
+		fmt.CD_USUARIO = bp.CD_BENEFICIARIO
+	WHERE fmt.CD_PLANO IN (50,60)
+	AND bp.TIPO_DEPENDENTE = 'TITULAR'
+	GROUP BY 
+		fmt.DT_COMPETENCIA
+	ORDER BY TO_CHAR(fmt.DT_COMPETENCIA,'YYYY-MM-DD') DESC
+),
+vidas_dependentes AS(
+	SELECT 
+		TO_CHAR(fmd.DT_COMPETENCIA,'YYYY-MM-DD') AS COMPETENCIAD,
+		COUNT(fmd.CD_USUARIO) AS VIDAS_DEPENDENTES
+	FROM bi.VW_FATURA_MENSAL fmd
+	JOIN beneficiarios bp ON 
+		fmd.CD_USUARIO = bp.CD_BENEFICIARIO
+	WHERE fmd.CD_PLANO IN (50,60)
+	AND bp.TIPO_DEPENDENTE &lt;&gt; 'TITULAR'
+	GROUP BY 
+		fmd.DT_COMPETENCIA
+	ORDER BY TO_CHAR(fmd.DT_COMPETENCIA,'YYYY-MM-DD') DESC
+)
+SELECT 
+	fm.DT_COMPETENCIA AS COMPETENCIA,
+	COUNT(*) AS VIDAS_FATURADAS,
+	vt.VIDAS_TITULAR,
+	vd.VIDAS_DEPENDENTES 
+FROM bi.VW_FATURA_MENSAL fm
+JOIN vidas_titular vt ON 
+	TO_CHAR(fm.DT_COMPETENCIA,'YYYY-MM-DD') = vt.COMPETENCIAT 
+JOIN vidas_dependentes vd ON 
+	TO_CHAR(fm.DT_COMPETENCIA,'YYYY-MM-DD') = vd.COMPETENCIAD 
+WHERE CD_PLANO IN (50,60)
+GROUP BY 
+	fm.DT_COMPETENCIA,
+	vt.VIDAS_TITULAR,
+	vd.VIDAS_DEPENDENTES 
+ORDER BY TO_CHAR(fm.DT_COMPETENCIA,'YYYY-MM-DD') DESC</sql>
+    <limit>0</limit>
+    <execute_each_row>N</execute_each_row>
+    <variables_active>N</variables_active>
+    <connection>Cn_Oracle_Afrafep</connection>
+    <lookup/>
+    <sql_from_file/>
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <GUI>
+      <xloc>192</xloc>
+      <yloc>192</yloc>
+    </GUI>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <attributes/>
+  </transform>
+  <transform>
+    <type>TableOutput</type>
+    <name>fato_vidas_faturadas</name>
+    <connection>cn_dw_afrafep</connection>
+    <schema>public</schema>
+    <table>fato_vidas_faturadas</table>
+    <commit>1000</commit>
+    <truncate>Y</truncate>
+    <only_when_have_rows>N</only_when_have_rows>
+    <ignore_errors>N</ignore_errors>
+    <use_batch>Y</use_batch>
+    <partitioning_enabled>N</partitioning_enabled>
+    <partitioning_field/>
+    <partitioning_daily>N</partitioning_daily>
+    <partitioning_monthly>Y</partitioning_monthly>
+    <tablename_in_field>N</tablename_in_field>
+    <tablename_field/>
+    <tablename_in_table>Y</tablename_in_table>
+    <return_keys>N</return_keys>
+    <return_field/>
+    <specify_fields>Y</specify_fields>
+    <auto_update_table_structure>N</auto_update_table_structure>
+    <always_drop_and_recreate>N</always_drop_and_recreate>
+    <add_columns>N</add_columns>
+    <drop_columns>N</drop_columns>
+    <change_column_types>N</change_column_types>
+    <fields>
+      <field>
+        <stream_name>COMPETENCIA</stream_name>
+        <column_name>COMPETENCIA</column_name>
+      </field>
+      <field>
+        <stream_name>VIDAS_FATURADAS</stream_name>
+        <column_name>VIDAS_FATURADAS</column_name>
+      </field>
+      <field>
+        <stream_name>VIDAS_TITULAR</stream_name>
+        <column_name>VIDAS_TITULAR</column_name>
+      </field>
+      <field>
+        <stream_name>VIDAS_DEPENDENTES</stream_name>
+        <column_name>VIDAS_DEPENDENTES</column_name>
+      </field>
+    </fields>
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <GUI>
+      <xloc>448</xloc>
+      <yloc>192</yloc>
+    </GUI>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <attributes/>
+  </transform>
+  <order>
+    <hop>
+      <from>vidas_faturadas</from>
+      <to>fato_vidas_faturadas</to>
+      <enabled>Y</enabled>
+    </hop>
+  </order>
+  <notepads/>
+  <attributes/>
+  <transform_error_handling/>
+</pipeline>

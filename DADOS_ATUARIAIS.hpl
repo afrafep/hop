@@ -1,0 +1,924 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pipeline>
+  <info>
+    <pipeline_version/>
+    <capture_transform_performance>N</capture_transform_performance>
+    <transform_performance_capturing_delay>1000</transform_performance_capturing_delay>
+    <transform_performance_capturing_size_limit>100</transform_performance_capturing_size_limit>
+    <pipeline_type>Normal</pipeline_type>
+    <pipeline_status>0</pipeline_status>
+    <parameters/>
+    <name>DADOS_ATUARIAIS</name>
+    <name_sync_with_filename>Y</name_sync_with_filename>
+    <description/>
+    <extended_description/>
+    <created_user>-</created_user>
+    <modified_user>admin</modified_user>
+    <created_date>2015/07/17 15:11:12.000</created_date>
+    <modified_date>2015/07/17 16:41:30.000</modified_date>
+  </info>
+  <transform>
+    <type>TableInput</type>
+    <name>CADASTRO_BENEFICIARIO</name>
+    <sql>SELECT 
+    CASE 
+		WHEN CD_PLANO_INTERNO IN (10,20) THEN 50
+        ELSE 50
+	END AS CD_INTERNO_PRODUTO,
+    NU_USUARIO AS CD_MAT_PRINCIPAL,
+    CD_BENEFICIARIO AS CD_MAT_SECUNDARIA,
+    DATE_FORMAT(DT_NASCIMENTO,'%Y%m%d') AS DT_NASCIMENTO,
+	CASE
+		WHEN DS_TIPO_DEPENDENTE = 'TITULAR' THEN 1
+        WHEN DS_TIPO_DEPENDENTE = 'CONJUGE' THEN 2
+        WHEN DS_TIPO_DEPENDENTE = 'COMPANHEIRO(A)' THEN 2
+        WHEN DS_TIPO_DEPENDENTE = 'ESPOSO(A)' THEN 2    
+	ELSE 3
+    END AS DS_TP_BENEFICIARIO,    
+    CASE
+		WHEN FL_SEXO = 'M' THEN '1'
+        ELSE '3'
+	END AS SEXO,
+    DATE_FORMAT(DT_ADESAO,'%Y%m%d') AS DT_ADESAO,
+    IF(DS_SITUACAO_BENEFICIARIO = 'ATIVO',NULL , DATE_FORMAT(DT_ULTIMO_CANCELAMENTO,'%Y%m%d')) AS DT_EXCLUSAO,
+    NULL CD_CPT,
+    NULL DT_CPT,
+    CD_EMPRESA_CONVENIADA AS CD_EMPRESA,
+    NULL CD_TP_PATROCINIO,
+    NULL HST_BENEFICIARIO
+FROM db_afrafep.tb_cadastro_beneficiario
+WHERE (CD_PLANO_INTERNO IN  (10,20,50) AND DS_SITUACAO_BENEFICIARIO IN ('ATIVO', 'CANCELADO'))
+
+UNION 
+
+SELECT 
+	CD_PLANO AS CD_INTERNO_PRODUTO
+    ,D.NU_USUARIO  AS CD_MAT_PRINCIPAL
+    ,D.CD_BENEFICIARIO AS CD_MAT_SECUNDARIA
+    ,DATE_FORMAT(D.DT_NASCIMENTO,'%Y%m%d') AS DT_NASCIMENTO
+    ,CASE
+		WHEN B.DS_TIPO_DEPENDENTE = 'TITULAR' THEN 1
+        WHEN B.DS_TIPO_DEPENDENTE = 'CONJUGE' THEN 2
+        WHEN B.DS_TIPO_DEPENDENTE = 'COMPANHEIRO(A)' THEN 2
+        WHEN B.DS_TIPO_DEPENDENTE = 'ESPOSO(A)' THEN 2    
+	ELSE 3
+    END AS DS_TP_BENEFICIARIO
+    ,CASE
+		WHEN D.FL_SEXO = 'M' THEN '1'
+        ELSE '3'
+	END AS SEXO
+    ,DATE_FORMAT(B.DT_ADESAO,'%Y%m%d') AS DT_ADESAO
+    ,IF(B.DS_SITUACAO_BENEFICIARIO = 'ATIVO',NULL , DATE_FORMAT(B.DT_ULTIMO_CANCELAMENTO,'%Y%m%d')) AS DT_EXCLUSAO
+    ,NULL CD_CPT
+    ,NULL DT_CPT
+    ,B.CD_EMPRESA_CONVENIADA AS CD_EMPRESA
+    ,NULL CD_TP_PATROCINIO
+    ,NULL HST_BENEFICIARIO
+FROM tb_consolidacao_despesa D
+INNER JOIN tb_cadastro_beneficiario B
+	ON D.NU_USUARIO = B.NU_USUARIO
+WHERE D.CD_PLANO = 9999
+	AND D.CD_BENEFICIARIO &lt;&gt; 9999999010025
+    AND DATE(D.DT_PRODUCAO) BETWEEN '${DATA1}' AND '${DATA2}'
+GROUP BY D.CD_BENEFICIARIO;</sql>
+    <limit>0</limit>
+    <execute_each_row>N</execute_each_row>
+    <variables_active>N</variables_active>
+    <connection>CN_MYSQL_AFRAFEP</connection>
+    <lookup/>
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <GUI>
+      <xloc>208</xloc>
+      <yloc>32</yloc>
+    </GUI>
+    <description/>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <attributes/>
+  </transform>
+  <transform>
+    <type>TableInput</type>
+    <name>CADASTRO_PRESTADORES</name>
+    <sql>SELECT 
+    NU_CGC_CPF AS CD_CPF_CGC_PRESTADOR,
+    CASE
+		WHEN CD_TIPO_SERVICO_SAUDE = 0 THEN 1
+        WHEN CD_TIPO_SERVICO_SAUDE = 1 THEN 2
+        WHEN CD_TIPO_SERVICO_SAUDE = 3 THEN 3
+        WHEN CD_TIPO_SERVICO_SAUDE = 4 THEN 4
+        WHEN CD_TIPO_SERVICO_SAUDE IN (2,5) THEN 5
+        ELSE 0
+    END AS TIPO_PRESTADOR,
+    3 TIPO_REDE,
+    CASE 
+		WHEN NM_CIDADE_ENDERECO = 'AGUA BRANCA' THEN '2500106'
+		WHEN NM_CIDADE_ENDERECO = 'AGUIAR' THEN '2500205'
+		WHEN NM_CIDADE_ENDERECO = 'ALAGOA GRANDE' THEN '2500304'
+		WHEN NM_CIDADE_ENDERECO = 'ALAGOA NOVA' THEN '2500403'
+		WHEN NM_CIDADE_ENDERECO = 'ALAGOINHA' THEN '2500502'
+		WHEN NM_CIDADE_ENDERECO = 'ALCANTIL' THEN '2500536'
+		WHEN NM_CIDADE_ENDERECO = 'ALGODAO DE JANDAIRA' THEN '2500577'
+		WHEN NM_CIDADE_ENDERECO = 'ALHANDRA' THEN '2500601'
+		WHEN NM_CIDADE_ENDERECO = 'SAO JOAO DO RIO DO PEIXE' THEN '2500700'
+		WHEN NM_CIDADE_ENDERECO = 'AMPARO' THEN '2500734'
+		WHEN NM_CIDADE_ENDERECO = 'APARECIDA' THEN '2500775'
+		WHEN NM_CIDADE_ENDERECO = 'ARAÇAGI' THEN '2500809'
+		WHEN NM_CIDADE_ENDERECO = 'ARARA' THEN '2500908'
+		WHEN NM_CIDADE_ENDERECO = 'ARARUNA' THEN '2501005'
+		WHEN NM_CIDADE_ENDERECO = 'AREIA' THEN '2501104'
+		WHEN NM_CIDADE_ENDERECO = 'AREIA DE BARAUNAS' THEN '2501153'
+		WHEN NM_CIDADE_ENDERECO = 'AREIAL' THEN '2501203'
+		WHEN NM_CIDADE_ENDERECO = 'AROEIRAS' THEN '2501302'
+		WHEN NM_CIDADE_ENDERECO = 'ASSUÇAO' THEN '2501351'
+		WHEN NM_CIDADE_ENDERECO = 'BAIA DA TRAIÇAO' THEN '2501401'
+		WHEN NM_CIDADE_ENDERECO = 'BANANEIRAS' THEN '2501500'
+		WHEN NM_CIDADE_ENDERECO = 'BARAUNA' THEN '2501534'
+		WHEN NM_CIDADE_ENDERECO = 'BARRA DE SANTANA' THEN '2501575'
+		WHEN NM_CIDADE_ENDERECO = 'BARRA DE SANTA ROSA' THEN '2501609'
+		WHEN NM_CIDADE_ENDERECO = 'BARRA DE SAO MIGUEL' THEN '2501708'
+		WHEN NM_CIDADE_ENDERECO = 'BAYEUX' THEN '2501807'
+		WHEN NM_CIDADE_ENDERECO = 'BELEM' THEN '2501906'
+		WHEN NM_CIDADE_ENDERECO = 'BELEM DO BREJO DO CRUZ' THEN '2502003'
+		WHEN NM_CIDADE_ENDERECO = 'BERNARDINO BATISTA' THEN '2502052'
+		WHEN NM_CIDADE_ENDERECO = 'BOA VENTURA' THEN '2502102'
+		WHEN NM_CIDADE_ENDERECO = 'BOA VISTA' THEN '2502151'
+		WHEN NM_CIDADE_ENDERECO = 'BOM JESUS' THEN '2502201'
+		WHEN NM_CIDADE_ENDERECO = 'BOM SUCESSO' THEN '2502300'
+		WHEN NM_CIDADE_ENDERECO = 'BONITO DE SANTA FE' THEN '2502409'
+		WHEN NM_CIDADE_ENDERECO = 'BOQUEIRAO' THEN '2502508'
+		WHEN NM_CIDADE_ENDERECO = 'IGARACY' THEN '2502607'
+		WHEN NM_CIDADE_ENDERECO = 'BORBOREMA' THEN '2502706'
+		WHEN NM_CIDADE_ENDERECO = 'BREJO DO CRUZ' THEN '2502805'
+		WHEN NM_CIDADE_ENDERECO = 'BREJO DOS SANTOS' THEN '2502904'
+		WHEN NM_CIDADE_ENDERECO = 'CAAPORA' THEN '2503001'
+		WHEN NM_CIDADE_ENDERECO = 'CABACEIRAS' THEN '2503100'
+		WHEN NM_CIDADE_ENDERECO = 'CABEDELO' THEN '2503209'
+		WHEN NM_CIDADE_ENDERECO = 'CACHOEIRA DOS INDIOS' THEN '2503308'
+		WHEN NM_CIDADE_ENDERECO = 'CACIMBA DE AREIA' THEN '2503407'
+		WHEN NM_CIDADE_ENDERECO = 'CACIMBA DE DENTRO' THEN '2503506'
+		WHEN NM_CIDADE_ENDERECO = 'CACIMBAS' THEN '2503555'
+		WHEN NM_CIDADE_ENDERECO = 'CAIÇARA' THEN '2503605'
+		WHEN NM_CIDADE_ENDERECO = 'CAJAZEIRAS' THEN '2503704'
+		WHEN NM_CIDADE_ENDERECO = 'CAJAZEIRINHAS' THEN '2503753'
+		WHEN NM_CIDADE_ENDERECO = 'CALDAS BRANDAO' THEN '2503803'
+		WHEN NM_CIDADE_ENDERECO = 'CAMALAU' THEN '2503902'
+		WHEN NM_CIDADE_ENDERECO = 'CAMPINA GRANDE' THEN '2504009'
+		WHEN NM_CIDADE_ENDERECO = 'CAPIM' THEN '2504033'
+		WHEN NM_CIDADE_ENDERECO = 'CARAUBAS' THEN '2504074'
+		WHEN NM_CIDADE_ENDERECO = 'CARRAPATEIRA' THEN '2504108'
+		WHEN NM_CIDADE_ENDERECO = 'CASSERENGUE' THEN '2504157'
+		WHEN NM_CIDADE_ENDERECO = 'CATINGUEIRA' THEN '2504207'
+		WHEN NM_CIDADE_ENDERECO = 'CATOLE DO ROCHA' THEN '2504306'
+		WHEN NM_CIDADE_ENDERECO = 'CATURITE' THEN '2504355'
+		WHEN NM_CIDADE_ENDERECO = 'CONCEIÇAO' THEN '2504405'
+		WHEN NM_CIDADE_ENDERECO = 'CONDADO' THEN '2504504'
+		WHEN NM_CIDADE_ENDERECO = 'CONDE' THEN '2504603'
+		WHEN NM_CIDADE_ENDERECO = 'CONGO' THEN '2504702'
+		WHEN NM_CIDADE_ENDERECO = 'COREMAS' THEN '2504801'
+		WHEN NM_CIDADE_ENDERECO = 'COXIXOLA' THEN '2504850'
+		WHEN NM_CIDADE_ENDERECO = 'CRUZ DO ESPIRITO SANTO' THEN '2504900'
+		WHEN NM_CIDADE_ENDERECO = 'CUBATI' THEN '2505006'
+		WHEN NM_CIDADE_ENDERECO = 'CUITE' THEN '2505105'
+		WHEN NM_CIDADE_ENDERECO = 'CUITEGI' THEN '2505204'
+		WHEN NM_CIDADE_ENDERECO = 'CUITE DE MAMANGUAPE' THEN '2505238'
+		WHEN NM_CIDADE_ENDERECO = 'CURRAL DE CIMA' THEN '2505279'
+		WHEN NM_CIDADE_ENDERECO = 'CURRAL VELHO' THEN '2505303'
+		WHEN NM_CIDADE_ENDERECO = 'DAMIAO' THEN '2505352'
+		WHEN NM_CIDADE_ENDERECO = 'DESTERRO' THEN '2505402'
+		WHEN NM_CIDADE_ENDERECO = 'VISTA SERRANA' THEN '2505501'
+		WHEN NM_CIDADE_ENDERECO = 'DIAMANTE' THEN '2505600'
+		WHEN NM_CIDADE_ENDERECO = 'DONA INES' THEN '2505709'
+		WHEN NM_CIDADE_ENDERECO = 'DUAS ESTRADAS' THEN '2505808'
+		WHEN NM_CIDADE_ENDERECO = 'EMAS' THEN '2505907'
+		WHEN NM_CIDADE_ENDERECO = 'ESPERANÇA' THEN '2506004'
+		WHEN NM_CIDADE_ENDERECO = 'FAGUNDES' THEN '2506103'
+		WHEN NM_CIDADE_ENDERECO = 'FREI MARTINHO' THEN '2506202'
+		WHEN NM_CIDADE_ENDERECO = 'GADO BRAVO' THEN '2506251'
+		WHEN NM_CIDADE_ENDERECO = 'GUARABIRA' THEN '2506301'
+		WHEN NM_CIDADE_ENDERECO = 'GURINHEM' THEN '2506400'
+		WHEN NM_CIDADE_ENDERECO = 'GURJAO' THEN '2506509'
+		WHEN NM_CIDADE_ENDERECO = 'IBIARA' THEN '2506608'
+		WHEN NM_CIDADE_ENDERECO = 'IMACULADA' THEN '2506707'
+		WHEN NM_CIDADE_ENDERECO = 'INGA' THEN '2506806'
+		WHEN NM_CIDADE_ENDERECO = 'ITABAIANA' THEN '2506905'
+		WHEN NM_CIDADE_ENDERECO = 'ITAPORANGA' THEN '2507002'
+		WHEN NM_CIDADE_ENDERECO = 'ITAPOROROCA' THEN '2507101'
+		WHEN NM_CIDADE_ENDERECO = 'ITATUBA' THEN '2507200'
+		WHEN NM_CIDADE_ENDERECO = 'JACARAU' THEN '2507309'
+		WHEN NM_CIDADE_ENDERECO = 'JERICO' THEN '2507408'
+		WHEN NM_CIDADE_ENDERECO = 'JOAO PESSOA' THEN '2507507'
+		WHEN NM_CIDADE_ENDERECO = 'JUAREZ TAVORA' THEN '2507606'
+		WHEN NM_CIDADE_ENDERECO = 'JUAZEIRINHO' THEN '2507705'
+		WHEN NM_CIDADE_ENDERECO = 'JUNCO DO SERIDO' THEN '2507804'
+		WHEN NM_CIDADE_ENDERECO = 'JURIPIRANGA' THEN '2507903'
+		WHEN NM_CIDADE_ENDERECO = 'JURU' THEN '2508000'
+		WHEN NM_CIDADE_ENDERECO = 'LAGOA' THEN '2508109'
+		WHEN NM_CIDADE_ENDERECO = 'LAGOA DE DENTRO' THEN '2508208'
+		WHEN NM_CIDADE_ENDERECO = 'LAGOA SECA' THEN '2508307'
+		WHEN NM_CIDADE_ENDERECO = 'LASTRO' THEN '2508406'
+		WHEN NM_CIDADE_ENDERECO = 'LIVRAMENTO' THEN '2508505'
+		WHEN NM_CIDADE_ENDERECO = 'LOGRADOURO' THEN '2508554'
+		WHEN NM_CIDADE_ENDERECO = 'LUCENA' THEN '2508604'
+		WHEN NM_CIDADE_ENDERECO = 'MAE DAGUA' THEN '2508703'
+		WHEN NM_CIDADE_ENDERECO = 'MALTA' THEN '2508802'
+		WHEN NM_CIDADE_ENDERECO = 'MAMANGUAPE' THEN '2508901'
+		WHEN NM_CIDADE_ENDERECO = 'MANAIRA' THEN '2509008'
+		WHEN NM_CIDADE_ENDERECO = 'MARCAÇAO' THEN '2509057'
+		WHEN NM_CIDADE_ENDERECO = 'MARI' THEN '2509107'
+		WHEN NM_CIDADE_ENDERECO = 'MARIZOPOLIS' THEN '2509156'
+		WHEN NM_CIDADE_ENDERECO = 'MASSARANDUBA' THEN '2509206'
+		WHEN NM_CIDADE_ENDERECO = 'MATARACA' THEN '2509305'
+		WHEN NM_CIDADE_ENDERECO = 'MATINHAS' THEN '2509339'
+		WHEN NM_CIDADE_ENDERECO = 'MATO GROSSO' THEN '2509370'
+		WHEN NM_CIDADE_ENDERECO = 'MATUREIA' THEN '2509396'
+		WHEN NM_CIDADE_ENDERECO = 'MOGEIRO' THEN '2509404'
+		WHEN NM_CIDADE_ENDERECO = 'MONTADAS' THEN '2509503'
+		WHEN NM_CIDADE_ENDERECO = 'MONTE HOREBE' THEN '2509602'
+		WHEN NM_CIDADE_ENDERECO = 'MONTEIRO' THEN '2509701'
+		WHEN NM_CIDADE_ENDERECO = 'MULUNGU' THEN '2509800'
+		WHEN NM_CIDADE_ENDERECO = 'NATUBA' THEN '2509909'
+		WHEN NM_CIDADE_ENDERECO = 'NAZAREZINHO' THEN '2510006'
+		WHEN NM_CIDADE_ENDERECO = 'NOVA FLORESTA' THEN '2510105'
+		WHEN NM_CIDADE_ENDERECO = 'NOVA OLINDA' THEN '2510204'
+		WHEN NM_CIDADE_ENDERECO = 'NOVA PALMEIRA' THEN '2510303'
+		WHEN NM_CIDADE_ENDERECO = 'OLHO DAGUA' THEN '2510402'
+		WHEN NM_CIDADE_ENDERECO = 'OLIVEDOS' THEN '2510501'
+		WHEN NM_CIDADE_ENDERECO = 'OURO VELHO' THEN '2510600'
+		WHEN NM_CIDADE_ENDERECO = 'PARARI' THEN '2510659'
+		WHEN NM_CIDADE_ENDERECO = 'PASSAGEM' THEN '2510709'
+		WHEN NM_CIDADE_ENDERECO = 'PATOS' THEN '2510808'
+		WHEN NM_CIDADE_ENDERECO = 'PAULISTA' THEN '2510907'
+		WHEN NM_CIDADE_ENDERECO = 'PEDRA BRANCA' THEN '2511004'
+		WHEN NM_CIDADE_ENDERECO = 'PEDRA LAVRADA' THEN '2511103'
+		WHEN NM_CIDADE_ENDERECO = 'PEDRAS DE FOGO' THEN '2511202'
+		WHEN NM_CIDADE_ENDERECO = 'PIANCO' THEN '2511301'
+		WHEN NM_CIDADE_ENDERECO = 'PICUI' THEN '2511400'
+		WHEN NM_CIDADE_ENDERECO = 'PILAR' THEN '2511509'
+		WHEN NM_CIDADE_ENDERECO = 'PILOES' THEN '2511608'
+		WHEN NM_CIDADE_ENDERECO = 'PILOEZINHOS' THEN '2511707'
+		WHEN NM_CIDADE_ENDERECO = 'PIRPIRITUBA' THEN '2511806'
+		WHEN NM_CIDADE_ENDERECO = 'PITIMBU' THEN '2511905'
+		WHEN NM_CIDADE_ENDERECO = 'POCINHOS' THEN '2512002'
+		WHEN NM_CIDADE_ENDERECO = 'POÇO DANTAS' THEN '2512036'
+		WHEN NM_CIDADE_ENDERECO = 'POÇO DE JOSE DE MOURA' THEN '2512077'
+		WHEN NM_CIDADE_ENDERECO = 'POMBAL' THEN '2512101'
+		WHEN NM_CIDADE_ENDERECO = 'PRATA' THEN '2512200'
+		WHEN NM_CIDADE_ENDERECO = 'PRINCESA ISABEL' THEN '2512309'
+		WHEN NM_CIDADE_ENDERECO = 'PUXINANA' THEN '2512408'
+		WHEN NM_CIDADE_ENDERECO = 'QUEIMADAS' THEN '2512507'
+		WHEN NM_CIDADE_ENDERECO = 'QUIXABA' THEN '2512606'
+		WHEN NM_CIDADE_ENDERECO = 'REMIGIO' THEN '2512705'
+		WHEN NM_CIDADE_ENDERECO = 'PEDRO REGIS' THEN '2512721'
+		WHEN NM_CIDADE_ENDERECO = 'RIACHAO' THEN '2512747'
+		WHEN NM_CIDADE_ENDERECO = 'RIACHAO DO BACAMARTE' THEN '2512754'
+		WHEN NM_CIDADE_ENDERECO = 'RIACHAO DO POÇO' THEN '2512762'
+		WHEN NM_CIDADE_ENDERECO = 'RIACHO DE SANTO ANTONIO' THEN '2512788'
+		WHEN NM_CIDADE_ENDERECO = 'RIACHO DOS CAVALOS' THEN '2512804'
+		WHEN NM_CIDADE_ENDERECO = 'RIO TINTO' THEN '2512903'
+		WHEN NM_CIDADE_ENDERECO = 'SALGADINHO' THEN '2513000'
+		WHEN NM_CIDADE_ENDERECO = 'SALGADO DE SAO FELIX' THEN '2513109'
+		WHEN NM_CIDADE_ENDERECO = 'SANTA CECILIA' THEN '2513158'
+		WHEN NM_CIDADE_ENDERECO = 'SANTA CRUZ' THEN '2513208'
+		WHEN NM_CIDADE_ENDERECO = 'SANTA HELENA' THEN '2513307'
+		WHEN NM_CIDADE_ENDERECO = 'SANTA INES' THEN '2513356'
+		WHEN NM_CIDADE_ENDERECO = 'SANTA LUZIA' THEN '2513406'
+		WHEN NM_CIDADE_ENDERECO = 'SANTANA DE MANGUEIRA' THEN '2513505'
+		WHEN NM_CIDADE_ENDERECO = 'SANTANA DOS GARROTES' THEN '2513604'
+		WHEN NM_CIDADE_ENDERECO = 'SANTAREM' THEN '2513653'
+		WHEN NM_CIDADE_ENDERECO = 'SANTA RITA' THEN '2513703'
+		WHEN NM_CIDADE_ENDERECO = 'SANTA TERESINHA' THEN '2513802'
+		WHEN NM_CIDADE_ENDERECO = 'SANTO ANDRE' THEN '2513851'
+		WHEN NM_CIDADE_ENDERECO = 'SAO BENTO' THEN '2513901'
+		WHEN NM_CIDADE_ENDERECO = 'SAO BENTINHO' THEN '2513927'
+		WHEN NM_CIDADE_ENDERECO = 'SAO DOMINGOS DO CARIRI' THEN '2513943'
+		WHEN NM_CIDADE_ENDERECO = 'SAO DOMINGOS' THEN '2513968'
+		WHEN NM_CIDADE_ENDERECO = 'SAO FRANCISCO' THEN '2513984'
+		WHEN NM_CIDADE_ENDERECO = 'SAO JOAO DO CARIRI' THEN '2514008'
+		WHEN NM_CIDADE_ENDERECO = 'SAO JOAO DO TIGRE' THEN '2514107'
+		WHEN NM_CIDADE_ENDERECO = 'SAO JOSE DA LAGOA TAPADA' THEN '2514206'
+		WHEN NM_CIDADE_ENDERECO = 'SAO JOSE DE CAIANA' THEN '2514305'
+		WHEN NM_CIDADE_ENDERECO = 'SAO JOSE DE ESPINHARAS' THEN '2514404'
+		WHEN NM_CIDADE_ENDERECO = 'SAO JOSE DOS RAMOS' THEN '2514453'
+		WHEN NM_CIDADE_ENDERECO = 'SAO JOSE DE PIRANHAS' THEN '2514503'
+		WHEN NM_CIDADE_ENDERECO = 'SAO JOSE DE PRINCESA' THEN '2514552'
+		WHEN NM_CIDADE_ENDERECO = 'SAO JOSE DO BONFIM' THEN '2514602'
+		WHEN NM_CIDADE_ENDERECO = 'SAO JOSE DO BREJO DO CRUZ' THEN '2514651'
+		WHEN NM_CIDADE_ENDERECO = 'SAO JOSE DO SABUGI' THEN '2514701'
+		WHEN NM_CIDADE_ENDERECO = 'SAO JOSE DOS CORDEIROS' THEN '2514800'
+		WHEN NM_CIDADE_ENDERECO = 'SAO MAMEDE' THEN '2514909'
+		WHEN NM_CIDADE_ENDERECO = 'SAO MIGUEL DE TAIPU' THEN '2515005'
+		WHEN NM_CIDADE_ENDERECO = 'SAO SEBASTIAO DE LAGOA DE ROÇA' THEN '2515104'
+		WHEN NM_CIDADE_ENDERECO = 'SAO SEBASTIAO DO UMBUZEIRO' THEN '2515203'
+		WHEN NM_CIDADE_ENDERECO = 'SAPE' THEN '2515302'
+		WHEN NM_CIDADE_ENDERECO = 'SERIDO' THEN '2515401'
+		WHEN NM_CIDADE_ENDERECO = 'SERRA BRANCA' THEN '2515500'
+		WHEN NM_CIDADE_ENDERECO = 'SERRA DA RAIZ' THEN '2515609'
+		WHEN NM_CIDADE_ENDERECO = 'SERRA GRANDE' THEN '2515708'
+		WHEN NM_CIDADE_ENDERECO = 'SERRA REDONDA' THEN '2515807'
+		WHEN NM_CIDADE_ENDERECO = 'SERRARIA' THEN '2515906'
+		WHEN NM_CIDADE_ENDERECO = 'SERTAOZINHO' THEN '2515930'
+		WHEN NM_CIDADE_ENDERECO = 'SOBRADO' THEN '2515971'
+		WHEN NM_CIDADE_ENDERECO = 'SOLANEA' THEN '2516003'
+		WHEN NM_CIDADE_ENDERECO = 'SOLEDADE' THEN '2516102'
+		WHEN NM_CIDADE_ENDERECO = 'SOSSEGO' THEN '2516151'
+		WHEN NM_CIDADE_ENDERECO = 'SOUSA' THEN '2516201'
+		WHEN NM_CIDADE_ENDERECO = 'SUME' THEN '2516300'
+		WHEN NM_CIDADE_ENDERECO = 'CAMPO DE SANTANA' THEN '2516409'
+		WHEN NM_CIDADE_ENDERECO = 'TAPEROA' THEN '2516508'
+		WHEN NM_CIDADE_ENDERECO = 'TAVARES' THEN '2516607'
+		WHEN NM_CIDADE_ENDERECO = 'TEIXEIRA' THEN '2516706'
+		WHEN NM_CIDADE_ENDERECO = 'TENORIO' THEN '2516755'
+		WHEN NM_CIDADE_ENDERECO = 'TRIUNFO' THEN '2516805'
+		WHEN NM_CIDADE_ENDERECO = 'UIRAUNA' THEN '2516904'
+		WHEN NM_CIDADE_ENDERECO = 'UMBUZEIRO' THEN '2517001'
+		WHEN NM_CIDADE_ENDERECO = 'VARZEA' THEN '2517100'
+		WHEN NM_CIDADE_ENDERECO = 'VIEIROPOLIS' THEN '2517209'
+		WHEN NM_CIDADE_ENDERECO = 'ZABELE' THEN '2517407'
+		ELSE '0000000'
+	END AS CD_IBGE,
+    NULL ESPECIALIDADE
+FROM db_afrafep.tb_cadastro_prestador</sql>
+    <limit>0</limit>
+    <execute_each_row>N</execute_each_row>
+    <variables_active>N</variables_active>
+    <connection>CN_MYSQL_AFRAFEP</connection>
+    <lookup/>
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <GUI>
+      <xloc>208</xloc>
+      <yloc>400</yloc>
+    </GUI>
+    <description/>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <attributes/>
+  </transform>
+  <transform>
+    <type>TableInput</type>
+    <name>CONTRA_PRESTACOES</name>
+    <sql>SELECT 
+	CD_PLANO AS CD_INTERNO_PRODUTO,
+    NU_USUARIO AS CD_MAT_PRINCIPAL,
+	CD_USUARIO AS CD_MAT_SECUNDARIA,
+    DATE_FORMAT(DT_COMPETENCIA,'%Y%m') AS ANO_MES_COMPETENCIA,
+	CASE
+		WHEN date_format(DT_COMPETENCIA,'%Y')&lt;='2015' THEN LPAD(REPLACE(ROUND(VL_MENSALIDADE+VL_CO_PARTICIPACAO,2),'.', ''),9,'0')
+        WHEN date_format(DT_COMPETENCIA,'%Y')>='2016' THEN LPAD(REPLACE(ROUND(VL_MENSALIDADE+VL_EMPRESA,2),'.', ''),9,'0')
+	END  AS CONTRAPRESTACAO
+    -- LPAD(RIGHT(REPLACE(VL_RECEITA,'.', ','),9),9,'0') AS CONTRAPRESTACAO
+ FROM db_afrafep.tb_fatura_mensal
+ WHERE 
+     CD_PLANO IN (10,20,50)
+     AND 	
+     CASE
+		WHEN date_format(DT_COMPETENCIA,'%Y')&lt;='2015' THEN LPAD(REPLACE(ROUND(VL_MENSALIDADE+VL_CO_PARTICIPACAO,2),'.', ''),9,'0')
+        WHEN date_format(DT_COMPETENCIA,'%Y')>='2016' THEN LPAD(REPLACE(ROUND(VL_MENSALIDADE+VL_EMPRESA,2),'.', ''),9,'0')
+	END &lt;&gt; 0
+	 AND DT_COMPETENCIA BETWEEN '${DATA1}' AND '${DATA2}';
+</sql>
+    <limit>0</limit>
+    <execute_each_row>N</execute_each_row>
+    <variables_active>Y</variables_active>
+    <connection>CN_MYSQL_AFRAFEP</connection>
+    <lookup/>
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <GUI>
+      <xloc>208</xloc>
+      <yloc>496</yloc>
+    </GUI>
+    <description/>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <attributes/>
+  </transform>
+  <transform>
+    <type>TableInput</type>
+    <name>EMPRESA</name>
+    <sql>SELECT 
+	LPAD(CD_EMPRESA_CONVENIADA,5,'0') AS CD_EMPRESA, 
+	'N' AS SECAO ,
+	NULL CLASSE,
+	NULL SUBCLASSE
+FROM tb_consolidacao_despesa
+WHERE CD_EMPRESA_CONVENIADA IN (10,20)
+GROUP BY CD_EMPRESA_CONVENIADA;</sql>
+    <limit>0</limit>
+    <execute_each_row>N</execute_each_row>
+    <variables_active>N</variables_active>
+    <connection>CN_MYSQL_AFRAFEP</connection>
+    <lookup/>
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <GUI>
+      <xloc>208</xloc>
+      <yloc>288</yloc>
+    </GUI>
+    <description/>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <attributes/>
+  </transform>
+  <transform>
+    <type>GetVariable</type>
+    <name>Get Variables</name>
+    <fields>
+      <field>
+        <name>DATA1</name>
+        <variable> ${DATA1}</variable>
+        <type>String</type>
+        <format>yyyy-MM-dd</format>
+        <length>10</length>
+        <precision>-1</precision>
+        <currency/>
+        <decimal/>
+        <group/>
+        <trim_type>none</trim_type>
+      </field>
+      <field>
+        <name>DATA2</name>
+        <variable>${DATA2}</variable>
+        <type>String</type>
+        <format>yyyy-MM-dd</format>
+        <length>10</length>
+        <precision>-1</precision>
+        <currency/>
+        <decimal/>
+        <group/>
+        <trim_type>none</trim_type>
+      </field>
+    </fields>
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <GUI>
+      <xloc>32</xloc>
+      <yloc>320</yloc>
+    </GUI>
+    <description/>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <attributes/>
+  </transform>
+  <transform>
+    <type>TextFileOutput</type>
+    <name>INFO_BENEFICIARIOS</name>
+    <compression>None</compression>
+    <create_parent_folder>N</create_parent_folder>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_forced>N</enclosure_forced>
+    <enclosure_fix_disabled>N</enclosure_fix_disabled>
+    <header>Y</header>
+    <footer>N</footer>
+    <format>DOS</format>
+    <encoding>UTF-8</encoding>
+    <endedLine/>
+    <fileNameInField>N</fileNameInField>
+    <fileNameField/>
+    <ignore_fields>N</ignore_fields>
+    <file>
+      <name>/home/afrafep/Documentos/ATUARIAL/ABE4704621402</name>
+      <do_not_open_new_file_init>N</do_not_open_new_file_init>
+      <extension>TXT</extension>
+      <append>N</append>
+      <split>N</split>
+      <haspartno>N</haspartno>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <SpecifyFormat>Y</SpecifyFormat>
+      <date_time_format>MMyyyy</date_time_format>
+      <add_to_result_filenames>Y</add_to_result_filenames>
+      <pad>N</pad>
+      <fast_dump>N</fast_dump>
+      <splitevery>0</splitevery>
+    </file>
+    <fields/>
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <GUI>
+      <xloc>448</xloc>
+      <yloc>32</yloc>
+    </GUI>
+    <description/>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <attributes/>
+  </transform>
+  <transform>
+    <type>TextFileOutput</type>
+    <name>INFO_CONTRA_PRESTACOES</name>
+    <compression>None</compression>
+    <create_parent_folder>N</create_parent_folder>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_forced>N</enclosure_forced>
+    <enclosure_fix_disabled>N</enclosure_fix_disabled>
+    <header>Y</header>
+    <footer>N</footer>
+    <format>DOS</format>
+    <encoding>UTF-8</encoding>
+    <endedLine/>
+    <fileNameInField>N</fileNameInField>
+    <fileNameField/>
+    <ignore_fields>N</ignore_fields>
+    <file>
+      <name>/home/afrafep/Documentos/ATUARIAL/CO4704621402</name>
+      <do_not_open_new_file_init>N</do_not_open_new_file_init>
+      <extension>TXT</extension>
+      <append>N</append>
+      <split>N</split>
+      <haspartno>N</haspartno>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <SpecifyFormat>Y</SpecifyFormat>
+      <date_time_format>MMyyyy</date_time_format>
+      <add_to_result_filenames>Y</add_to_result_filenames>
+      <pad>N</pad>
+      <fast_dump>N</fast_dump>
+      <splitevery>0</splitevery>
+    </file>
+    <fields/>
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <GUI>
+      <xloc>448</xloc>
+      <yloc>496</yloc>
+    </GUI>
+    <description/>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <attributes/>
+  </transform>
+  <transform>
+    <type>TextFileOutput</type>
+    <name>INFO_EMPRESA</name>
+    <compression>None</compression>
+    <create_parent_folder>N</create_parent_folder>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_forced>N</enclosure_forced>
+    <enclosure_fix_disabled>N</enclosure_fix_disabled>
+    <header>Y</header>
+    <footer>N</footer>
+    <format>DOS</format>
+    <encoding>UTF-8</encoding>
+    <endedLine/>
+    <fileNameInField>N</fileNameInField>
+    <fileNameField/>
+    <ignore_fields>N</ignore_fields>
+    <file>
+      <name>/home/afrafep/Documentos/ATUARIAL/EM4704621402</name>
+      <do_not_open_new_file_init>N</do_not_open_new_file_init>
+      <extension>TXT</extension>
+      <append>N</append>
+      <split>N</split>
+      <haspartno>N</haspartno>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <SpecifyFormat>Y</SpecifyFormat>
+      <date_time_format>MMyyyy</date_time_format>
+      <add_to_result_filenames>Y</add_to_result_filenames>
+      <pad>N</pad>
+      <fast_dump>N</fast_dump>
+      <splitevery>0</splitevery>
+    </file>
+    <fields/>
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <GUI>
+      <xloc>448</xloc>
+      <yloc>288</yloc>
+    </GUI>
+    <description/>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <attributes/>
+  </transform>
+  <transform>
+    <type>TextFileOutput</type>
+    <name>INFO_PLANO</name>
+    <compression>None</compression>
+    <create_parent_folder>N</create_parent_folder>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_forced>N</enclosure_forced>
+    <enclosure_fix_disabled>N</enclosure_fix_disabled>
+    <header>Y</header>
+    <footer>N</footer>
+    <format>DOS</format>
+    <encoding>UTF-8</encoding>
+    <endedLine/>
+    <fileNameInField>N</fileNameInField>
+    <fileNameField/>
+    <ignore_fields>N</ignore_fields>
+    <file>
+      <name>/home/afrafep/Documentos/ATUARIAL/PL4704621402</name>
+      <do_not_open_new_file_init>N</do_not_open_new_file_init>
+      <extension>TXT</extension>
+      <append>N</append>
+      <split>N</split>
+      <haspartno>N</haspartno>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <SpecifyFormat>Y</SpecifyFormat>
+      <date_time_format>MMyyyy</date_time_format>
+      <add_to_result_filenames>Y</add_to_result_filenames>
+      <pad>N</pad>
+      <fast_dump>N</fast_dump>
+      <splitevery>0</splitevery>
+    </file>
+    <fields/>
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <GUI>
+      <xloc>448</xloc>
+      <yloc>128</yloc>
+    </GUI>
+    <description/>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <attributes/>
+  </transform>
+  <transform>
+    <type>TextFileOutput</type>
+    <name>INFO_PRESTADORES</name>
+    <compression>None</compression>
+    <create_parent_folder>N</create_parent_folder>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_forced>N</enclosure_forced>
+    <enclosure_fix_disabled>N</enclosure_fix_disabled>
+    <header>Y</header>
+    <footer>N</footer>
+    <format>DOS</format>
+    <encoding>UTF-8</encoding>
+    <endedLine/>
+    <fileNameInField>N</fileNameInField>
+    <fileNameField/>
+    <ignore_fields>N</ignore_fields>
+    <file>
+      <name>/home/afrafep/Documentos/ATUARIAL/PR4704621402</name>
+      <do_not_open_new_file_init>N</do_not_open_new_file_init>
+      <extension>TXT</extension>
+      <append>N</append>
+      <split>N</split>
+      <haspartno>N</haspartno>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <SpecifyFormat>Y</SpecifyFormat>
+      <date_time_format>MMyyyy</date_time_format>
+      <add_to_result_filenames>Y</add_to_result_filenames>
+      <pad>N</pad>
+      <fast_dump>N</fast_dump>
+      <splitevery>0</splitevery>
+    </file>
+    <fields/>
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <GUI>
+      <xloc>448</xloc>
+      <yloc>400</yloc>
+    </GUI>
+    <description/>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <attributes/>
+  </transform>
+  <transform>
+    <type>TextFileOutput</type>
+    <name>INFO_SINISTROS</name>
+    <compression>None</compression>
+    <create_parent_folder>N</create_parent_folder>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_forced>N</enclosure_forced>
+    <enclosure_fix_disabled>N</enclosure_fix_disabled>
+    <header>Y</header>
+    <footer>N</footer>
+    <format>DOS</format>
+    <encoding>UTF-8</encoding>
+    <endedLine/>
+    <fileNameInField>N</fileNameInField>
+    <fileNameField/>
+    <ignore_fields>N</ignore_fields>
+    <file>
+      <name>/home/afrafep/Documentos/ATUARIAL/ASI4704621402</name>
+      <do_not_open_new_file_init>N</do_not_open_new_file_init>
+      <extension>TXT</extension>
+      <append>N</append>
+      <split>N</split>
+      <haspartno>N</haspartno>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <SpecifyFormat>Y</SpecifyFormat>
+      <date_time_format>MMyyyy</date_time_format>
+      <add_to_result_filenames>Y</add_to_result_filenames>
+      <pad>N</pad>
+      <fast_dump>N</fast_dump>
+      <splitevery>0</splitevery>
+    </file>
+    <fields/>
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <GUI>
+      <xloc>448</xloc>
+      <yloc>208</yloc>
+    </GUI>
+    <description/>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <attributes/>
+  </transform>
+  <transform>
+    <type>TableInput</type>
+    <name>PLANO</name>
+    <sql>select 
+	CD_PLANO AS CD_INTERNO_PRODUTO
+	,CASE
+		WHEN CD_PLANO = 50 THEN '4704621402'
+        WHEN CD_PLANO in (10,20,9999) THEN '9999999999'
+        ELSE NULL
+	END  AS CODIGO_ANS
+	,CD_SEGMENTO_PLANO AS CODIGO_SEGMENTACAO
+	,case 
+		when CD_TIPO_ACOMODACAO = 2 then '4'
+	end as CD_PADRAO_ACOMODACAO
+	,3 AS CD_TIPO_CONTRATACAO
+	,3 CD_ABRANGENCIA
+	,0 AS MECANISMO_REGULACAO_DIRECIONAMENTO
+	,1 AS MECANISMO_REGULACAO_AUTORIZACAO_PREVIA
+	,0 AS MECANISMO_REGULACAO_PORTA_ENTRADA
+	,0 AS MECANISMO_REGULACAO_FRANQUIA
+	,CASE
+		WHEN CD_PLANO IN (10,20,50) THEN 1
+        ELSE 0
+    END AS MECANISMO_REGULACAO_CO_PARTICIPACAO
+FROM tb_plano_ans
+ WHERE 
+	CD_PLANO in (10,20,50,9999)</sql>
+    <limit>0</limit>
+    <execute_each_row>N</execute_each_row>
+    <variables_active>N</variables_active>
+    <connection>CN_MYSQL_AFRAFEP</connection>
+    <lookup/>
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <GUI>
+      <xloc>208</xloc>
+      <yloc>128</yloc>
+    </GUI>
+    <description/>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <attributes/>
+  </transform>
+  <transform>
+    <type>TableInput</type>
+    <name>SINISTRALIDADE</name>
+    <sql>SELECT 
+	CASE
+		WHEN CD_PLANO IN (10,20) THEN 50
+        WHEN CD_PLANO = 9999 THEN 9999
+        ELSE 50 
+	END AS CD_INTERNO_PRODUTO,
+    NU_USUARIO AS CD_MATRICULA_PRINCIPAL,
+    CD_BENEFICIARIO AS CD_MATRICULA_SECUNDARIA,
+    DATE_FORMAT(DT_ATENDIMENTO,'%Y%m%d') AS DT_OCORRENCIA, 
+	DATE_FORMAT(DATE_ADD(DT_PRODUCAO, INTERVAL 1 MONTH),'%Y%m%d') AS  DT_AVISO,
+    DATE_FORMAT(DATE_ADD(DT_PRODUCAO,INTERVAL 2 month),'%Y%m%d')+9 AS DT_PAGAMENTO,
+    CASE
+		WHEN NU_GUIA_PRINCIPAL IS NOT NULL THEN 1
+        ELSE 0
+    END AS TP_EVENTO,
+    NU_GUIA_ATENDIMENTO AS NR_DOCUMENTO, 
+	CASE 
+		WHEN CD_TIPO_TRATAMENTO = 1 AND FL_TIPO_AUTORIZACAO = 'C'  THEN '1'
+        WHEN CD_TIPO_TRATAMENTO = 2 AND FL_TIPO_AUTORIZACAO = 'C'  THEN '1'
+        WHEN CD_TIPO_TRATAMENTO = 3 AND FL_TIPO_AUTORIZACAO = 'C'  THEN '1'
+        WHEN CD_TIPO_TRATAMENTO = 4 AND FL_TIPO_AUTORIZACAO = 'C'  THEN '1'
+        WHEN CD_TIPO_TRATAMENTO = 1 AND FL_TIPO_AUTORIZACAO = 'E'  THEN '1'
+        WHEN CD_TIPO_TRATAMENTO = 4 AND FL_TIPO_AUTORIZACAO = 'E'  THEN '1'
+        WHEN CD_TIPO_TRATAMENTO = 1 AND FL_TIPO_AUTORIZACAO = 'I' THEN '2'
+        WHEN CD_TIPO_TRATAMENTO = 4 AND FL_TIPO_AUTORIZACAO = 'I' THEN '2'
+        WHEN CD_TIPO_TRATAMENTO = 2 AND FL_TIPO_AUTORIZACAO = 'E'  THEN '2'
+        WHEN CD_TIPO_TRATAMENTO = 2 AND FL_TIPO_AUTORIZACAO = 'I' THEN '3'
+        WHEN CD_TIPO_TRATAMENTO = 4 AND FL_TIPO_AUTORIZACAO = 'I' THEN '3'
+		WHEN CD_TIPO_TRATAMENTO = 3 AND FL_TIPO_AUTORIZACAO = 'E'  THEN '4'
+        WHEN CD_TIPO_TRATAMENTO = 3 AND FL_TIPO_AUTORIZACAO = 'I' THEN '4'
+        WHEN CD_TIPO_TRATAMENTO = 5  AND FL_TIPO_AUTORIZACAO = 'E' THEN '6'
+		WHEN CD_TIPO_TRATAMENTO = 5 AND FL_TIPO_AUTORIZACAO = 'I' THEN '7'
+		ELSE ' '
+	END AS CLS_OCORRENCIA_SINISTRO,
+    if(CD_PROCEDIMENTO IN (80020119,99650039,60000775,80020120,99030001,99060001,01000002,60000503,60000589,60000651,60000586),QT_PROCEDIMENTO,'') AS NR_DIARIAS,
+    if(CD_PROCEDIMENTO IN (80020148,99040001,60000929,60001054,60001062,60001330,80020911,80020950),QT_PROCEDIMENTO,'') AS NR_DIARIAS_UTI,
+	CASE
+        WHEN CD_TABELA = '22' THEN 'TUSS'
+        WHEN CD_TABELA = '00' THEN 'PROPRIA'
+	END AS NM_TB_PAGAMENTO_PROCEDIMENTO,
+    CD_PROCEDIMENTO AS CD_PROCEDIMENTO_TABELA,
+    LPAD(REPLACE(ROUND(VL_PROCEDIMENTO_P,2),'.', ''),9,0) AS DESPESA,
+    LPAD(REPLACE(ROUND(VL_PARCERIA,2),'.', ''),9,0) AS VL_REC_COPARTICIPACAO,
+    NULL VL_REC_FRANQUIA,
+    0 VL_TP_DESPESA,
+    NU_CGC_PRESTADOR AS CD_CPF_CGC_PRESTADOR,
+    0 CARENCIA
+ FROM db_afrafep.tb_consolidacao_despesa
+ 	WHERE 
+    CD_PLANO IN (10,20,50,9999)
+	AND FL_TIPO_AUTORIZACAO &lt;&gt; 'R'
+	AND DT_PRODUCAO BETWEEN '${DATA1}' AND '${DATA2}'; </sql>
+    <limit>0</limit>
+    <execute_each_row>N</execute_each_row>
+    <variables_active>Y</variables_active>
+    <connection>CN_MYSQL_AFRAFEP</connection>
+    <lookup/>
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <GUI>
+      <xloc>208</xloc>
+      <yloc>208</yloc>
+    </GUI>
+    <description/>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <attributes/>
+  </transform>
+  <order>
+    <hop>
+      <from>SINISTRALIDADE</from>
+      <to>INFO_SINISTROS</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>PLANO</from>
+      <to>INFO_PLANO</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>CADASTRO_BENEFICIARIO</from>
+      <to>INFO_BENEFICIARIOS</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>EMPRESA</from>
+      <to>INFO_EMPRESA</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>CADASTRO_PRESTADORES</from>
+      <to>INFO_PRESTADORES</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>CONTRA_PRESTACOES</from>
+      <to>INFO_CONTRA_PRESTACOES</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Get Variables</from>
+      <to>SINISTRALIDADE</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Get Variables</from>
+      <to>CONTRA_PRESTACOES</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Get Variables</from>
+      <to>CADASTRO_BENEFICIARIO</to>
+      <enabled>Y</enabled>
+    </hop>
+  </order>
+  <notepads/>
+  <attributes/>
+  <transform_error_handling/>
+</pipeline>
