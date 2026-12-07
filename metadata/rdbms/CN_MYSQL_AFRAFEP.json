@@ -1,0 +1,30 @@
+{
+  "rdbms": {
+    "MYSQL": {
+      "sshTunnelUsePrivateKey": false,
+      "databaseName": "db_afrafep",
+      "pluginId": "MYSQL",
+      "sshTunnelEnabled": false,
+      "accessType": 0,
+      "hostname": "localhost",
+      "password": "Encrypted 456e63727970746564203262653938616663383661613766326536dfa89bac0cc1c4d7af1ff775d897ac83",
+      "pluginName": "MySQL",
+      "port": "3306",
+      "driverClassName": "Mysql 8+",
+      "attributes": {
+        "USE_POOLING": "N",
+        "IS_CLUSTERED": "N",
+        "QUOTE_ALL_FIELDS": "N",
+        "STREAM_RESULTS": "Y",
+        "EXTRA_OPTION_MYSQL.useCursorFetch": "true",
+        "EXTRA_OPTION_MYSQL.defaultFetchSize": "500",
+        "FORCE_IDENTIFIERS_TO_LOWERCASE": "N",
+        "SUPPORTS_BOOLEAN_DATA_TYPE": "N",
+        "FORCE_IDENTIFIERS_TO_UPPERCASE": "N",
+        "PORT_NUMBER": "3306"
+      },
+      "username": "root"
+    }
+  },
+  "name": "CN_MYSQL_AFRAFEP"
+}
